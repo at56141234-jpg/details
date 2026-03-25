@@ -1,0 +1,1961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Xeron — Lead Generation Agency</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet"/>
+<!-- Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+/* ===== CSS VARIABLES ===== */
+:root {
+  --gold: #C9A84C;
+  --gold-light: #E8C97A;
+  --gold-dim: #8B6E2F;
+  --gold-glow: rgba(201,168,76,0.15);
+  --black: #080808;
+  --black-2: #0F0F0F;
+  --black-3: #161616;
+  --black-4: #1E1E1E;
+  --black-5: #252525;
+  --white: #F5F0E8;
+  --white-dim: rgba(245,240,232,0.6);
+  --white-faint: rgba(245,240,232,0.15);
+  --border: rgba(201,168,76,0.2);
+  --border-bright: rgba(201,168,76,0.5);
+  --ff-display: 'Cormorant Garamond', serif;
+  --ff-ui: 'Syne', sans-serif;
+  --ff-body: 'DM Sans', sans-serif;
+  --transition: 0.35s cubic-bezier(0.4,0,0.2,1);
+  --shadow: 0 24px 80px rgba(0,0,0,0.6);
+  --shadow-gold: 0 0 40px rgba(201,168,76,0.12);
+}
+
+/* ===== RESET ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+body{background:var(--black);color:var(--white);font-family:var(--ff-body);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+ul{list-style:none}
+img{max-width:100%;display:block}
+button{cursor:pointer;border:none;background:none;font-family:inherit}
+input,textarea,select{font-family:inherit}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--black-2)}
+::-webkit-scrollbar-thumb{background:var(--gold-dim);border-radius:2px}
+
+/* ===== SELECTION ===== */
+::selection{background:var(--gold);color:var(--black)}
+
+/* ===== NOISE TEXTURE OVERLAY ===== */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:0;opacity:0.4;
+}
+
+/* ===== UTILITY ===== */
+.container{max-width:1200px;margin:0 auto;padding:0 2rem}
+.gold{color:var(--gold)}
+.tag{display:inline-flex;align-items:center;gap:0.4rem;font-family:var(--ff-ui);font-size:0.7rem;font-weight:600;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold);padding:0.3rem 0.8rem;border:1px solid var(--border);border-radius:2px}
+.tag::before{content:'';display:block;width:4px;height:4px;background:var(--gold);border-radius:50%}
+.section-header{text-align:center;margin-bottom:4rem}
+.section-header h2{font-family:var(--ff-display);font-size:clamp(2.5rem,5vw,4rem);font-weight:300;letter-spacing:-0.02em;line-height:1.1;margin-bottom:1rem}
+.section-header p{color:var(--white-dim);font-size:1rem;max-width:480px;margin:0 auto}
+.divider{display:block;width:40px;height:1px;background:var(--gold);margin:1.5rem auto}
+
+/* ===== GOLD BUTTON ===== */
+.btn{display:inline-flex;align-items:center;gap:0.5rem;font-family:var(--ff-ui);font-size:0.8rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;padding:0.9rem 2rem;border-radius:2px;transition:var(--transition);position:relative;overflow:hidden}
+.btn::after{content:'';position:absolute;inset:0;background:var(--white);opacity:0;transition:var(--transition)}
+.btn:hover::after{opacity:0.06}
+.btn-gold{background:var(--gold);color:var(--black)}
+.btn-gold:hover{background:var(--gold-light);transform:translateY(-1px);box-shadow:0 8px 30px rgba(201,168,76,0.3)}
+.btn-outline{background:transparent;color:var(--gold);border:1px solid var(--border-bright)}
+.btn-outline:hover{background:var(--gold-glow);border-color:var(--gold)}
+.btn-ghost{background:transparent;color:var(--white-dim);border:1px solid rgba(255,255,255,0.1);font-size:0.75rem}
+.btn-ghost:hover{color:var(--white);border-color:rgba(255,255,255,0.3)}
+
+/* ===== NAV ===== */
+#nav{position:fixed;top:0;left:0;right:0;z-index:900;padding:1.5rem 0;transition:var(--transition)}
+#nav.scrolled{background:rgba(8,8,8,0.95);backdrop-filter:blur(20px);padding:1rem 0;border-bottom:1px solid var(--border)}
+.nav-inner{display:flex;align-items:center;justify-content:space-between}
+.nav-logo{font-family:var(--ff-display);font-size:1.8rem;font-weight:700;letter-spacing:0.05em;color:var(--gold)}
+.nav-logo span{color:var(--white);font-weight:300}
+.nav-links{display:flex;align-items:center;gap:2.5rem}
+.nav-links a{font-family:var(--ff-ui);font-size:0.75rem;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;color:var(--white-dim);transition:color 0.25s}
+.nav-links a:hover{color:var(--gold)}
+.nav-cta{display:flex;gap:1rem;align-items:center}
+#hamburger{display:none;flex-direction:column;gap:5px;padding:4px}
+#hamburger span{display:block;width:22px;height:1.5px;background:var(--white);transition:var(--transition)}
+#mobile-menu{display:none;position:fixed;inset:0;background:var(--black-2);z-index:850;flex-direction:column;align-items:center;justify-content:center;gap:2rem}
+#mobile-menu.open{display:flex}
+#mobile-menu a{font-family:var(--ff-display);font-size:2rem;font-weight:300;color:var(--white);transition:color 0.2s}
+#mobile-menu a:hover{color:var(--gold)}
+#mobile-close{position:absolute;top:2rem;right:2rem;font-size:1.5rem;color:var(--white-dim);cursor:pointer;background:none;border:none;font-family:var(--ff-ui)}
+
+/* ===== HERO ===== */
+#hero{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;padding:8rem 0 4rem}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 60% 40%, rgba(201,168,76,0.07) 0%, transparent 70%), radial-gradient(ellipse 40% 40% at 10% 80%, rgba(201,168,76,0.04) 0%, transparent 60%)}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(201,168,76,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(201,168,76,0.04) 1px,transparent 1px);background-size:60px 60px;mask-image:radial-gradient(ellipse at center, black 30%, transparent 80%)}
+.hero-content{position:relative;z-index:2;max-width:900px}
+.hero-tag{margin-bottom:2rem;animation:fadeUp 0.8s ease both}
+.hero-title{font-family:var(--ff-display);font-size:clamp(3rem,8vw,7rem);font-weight:300;line-height:1.0;letter-spacing:-0.03em;margin-bottom:2rem;animation:fadeUp 0.8s 0.1s ease both}
+.hero-title em{font-style:italic;color:var(--gold)}
+.hero-title strong{font-weight:700;display:block}
+.hero-sub{font-size:1.1rem;color:var(--white-dim);max-width:540px;line-height:1.7;margin-bottom:3rem;animation:fadeUp 0.8s 0.2s ease both}
+.hero-actions{display:flex;flex-wrap:wrap;gap:1rem;animation:fadeUp 0.8s 0.3s ease both}
+.hero-stats{display:flex;gap:3rem;margin-top:5rem;padding-top:2rem;border-top:1px solid var(--border);animation:fadeUp 0.8s 0.4s ease both}
+.hero-stat-num{font-family:var(--ff-display);font-size:2.8rem;font-weight:600;color:var(--gold);line-height:1;display:block}
+.hero-stat-label{font-family:var(--ff-ui);font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--white-dim);margin-top:0.3rem}
+.hero-scroll{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:0.5rem;color:var(--white-dim);font-family:var(--ff-ui);font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;animation:fadeIn 1.5s 1s ease both}
+.scroll-line{width:1px;height:40px;background:linear-gradient(to bottom, var(--gold), transparent);animation:scrollDrop 1.5s ease infinite}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes scrollDrop{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* ===== MARQUEE ===== */
+.marquee-section{padding:2rem 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--black-2);overflow:hidden}
+.marquee-track{display:flex;gap:4rem;animation:marquee 20s linear infinite;white-space:nowrap}
+.marquee-track:hover{animation-play-state:paused}
+.marquee-item{font-family:var(--ff-ui);font-size:0.75rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--white-dim);display:flex;align-items:center;gap:1.5rem}
+.marquee-item::after{content:'◆';color:var(--gold);font-size:0.5rem}
+@keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* ===== ABOUT ===== */
+#about{padding:8rem 0;position:relative}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:center}
+.about-left{}
+.about-tag{margin-bottom:1.5rem}
+.about-title{font-family:var(--ff-display);font-size:clamp(2.2rem,4vw,3.5rem);font-weight:300;letter-spacing:-0.02em;line-height:1.15;margin-bottom:2rem}
+.about-body{color:var(--white-dim);line-height:1.8;margin-bottom:2rem;font-size:0.95rem}
+.about-right{position:relative}
+.about-card{background:var(--black-3);border:1px solid var(--border);border-radius:4px;padding:2.5rem;position:relative;overflow:hidden}
+.about-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.about-metrics{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+.metric{text-align:center;padding:1.5rem;background:var(--black-4);border:1px solid var(--border);border-radius:3px;transition:var(--transition)}
+.metric:hover{border-color:var(--gold);background:var(--gold-glow)}
+.metric-num{font-family:var(--ff-display);font-size:2.5rem;font-weight:600;color:var(--gold);display:block;line-height:1}
+.metric-label{font-family:var(--ff-ui);font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--white-dim);margin-top:0.5rem;display:block}
+.founder-badge{display:flex;align-items:center;gap:1rem;margin-top:2rem;padding:1.2rem;background:var(--black-4);border:1px solid var(--border);border-radius:3px}
+.founder-avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--gold-dim),var(--gold));display:flex;align-items:center;justify-content:center;font-family:var(--ff-display);font-size:1.2rem;font-weight:700;color:var(--black);flex-shrink:0}
+.founder-name{font-family:var(--ff-ui);font-size:0.85rem;font-weight:600;color:var(--white)}
+.founder-role{font-size:0.75rem;color:var(--white-dim)}
+
+/* ===== SERVICES ===== */
+#services{padding:8rem 0;background:var(--black-2);position:relative}
+#services::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.services-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.5rem}
+.service-card{background:var(--black-3);border:1px solid var(--border);border-radius:4px;padding:2.5rem;transition:var(--transition);cursor:pointer;position:relative;overflow:hidden;group}
+.service-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--gold-glow),transparent);opacity:0;transition:var(--transition)}
+.service-card:hover{border-color:var(--gold);transform:translateY(-4px);box-shadow:var(--shadow-gold)}
+.service-card:hover::before{opacity:1}
+.service-icon{width:48px;height:48px;border:1px solid var(--border);border-radius:3px;display:flex;align-items:center;justify-content:center;margin-bottom:1.5rem;font-size:1.2rem;transition:var(--transition)}
+.service-card:hover .service-icon{border-color:var(--gold);background:var(--gold-glow)}
+.service-name{font-family:var(--ff-ui);font-size:0.95rem;font-weight:700;letter-spacing:0.05em;color:var(--white);margin-bottom:0.75rem}
+.service-desc{font-size:0.85rem;color:var(--white-dim);line-height:1.7}
+.service-arrow{display:inline-flex;align-items:center;gap:0.5rem;font-family:var(--ff-ui);font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);margin-top:1.5rem;transition:gap var(--transition)}
+.service-card:hover .service-arrow{gap:0.8rem}
+
+/* ===== PACKAGES ===== */
+#packages{padding:8rem 0}
+.service-tabs{display:flex;flex-wrap:wrap;gap:0.5rem;justify-content:center;margin-bottom:3rem}
+.service-tab{font-family:var(--ff-ui);font-size:0.75rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;padding:0.7rem 1.5rem;border-radius:2px;border:1px solid var(--border);color:var(--white-dim);transition:var(--transition);background:transparent}
+.service-tab:hover{border-color:var(--gold);color:var(--white)}
+.service-tab.active{background:var(--gold);color:var(--black);border-color:var(--gold)}
+.packages-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.5rem}
+.package-card{background:var(--black-3);border:1px solid var(--border);border-radius:4px;padding:2rem;transition:var(--transition);position:relative;display:flex;flex-direction:column}
+.package-card.featured{border-color:var(--gold);box-shadow:var(--shadow-gold)}
+.package-card.featured::before{content:'POPULAR';position:absolute;top:-1px;right:1.5rem;background:var(--gold);color:var(--black);font-family:var(--ff-ui);font-size:0.6rem;font-weight:700;letter-spacing:0.15em;padding:0.25rem 0.6rem;border-radius:0 0 3px 3px}
+.package-card:hover{border-color:var(--border-bright);transform:translateY(-3px)}
+.package-tier{font-family:var(--ff-ui);font-size:0.7rem;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);margin-bottom:0.5rem}
+.package-name{font-family:var(--ff-display);font-size:1.5rem;font-weight:600;color:var(--white);margin-bottom:0.5rem}
+.package-price{font-family:var(--ff-display);font-size:2rem;font-weight:700;color:var(--gold);margin-bottom:0.25rem}
+.package-price span{font-size:0.9rem;font-weight:400;color:var(--white-dim);font-family:var(--ff-body)}
+.package-duration{font-size:0.8rem;color:var(--white-dim);margin-bottom:1.5rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border)}
+.package-leads{display:inline-flex;align-items:center;gap:0.4rem;background:var(--gold-glow);border:1px solid var(--border);border-radius:2px;padding:0.3rem 0.7rem;font-family:var(--ff-ui);font-size:0.7rem;font-weight:600;color:var(--gold);margin-bottom:1rem;letter-spacing:0.05em}
+.package-features{flex:1;margin-bottom:1.5rem}
+.package-features li{display:flex;align-items:flex-start;gap:0.6rem;font-size:0.83rem;color:var(--white-dim);padding:0.4rem 0;border-bottom:1px solid rgba(255,255,255,0.04)}
+.package-features li::before{content:'✓';color:var(--gold);font-size:0.75rem;margin-top:0.15rem;flex-shrink:0;font-weight:700}
+.package-cta{width:100%;text-align:center;justify-content:center}
+
+/* ===== PROCESS ===== */
+#process{padding:8rem 0;background:var(--black-2);position:relative}
+#process::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.process-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:2rem;position:relative}
+.process-steps::before{content:'';position:absolute;top:2.5rem;left:10%;right:10%;height:1px;background:linear-gradient(90deg,var(--border),var(--gold),var(--border));z-index:0}
+.process-step{text-align:center;position:relative;z-index:1}
+.step-num{width:50px;height:50px;border:1px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--ff-display);font-size:1.2rem;font-weight:600;color:var(--gold);background:var(--black-2);margin:0 auto 1.5rem;transition:var(--transition)}
+.process-step:hover .step-num{background:var(--gold);color:var(--black);box-shadow:0 0 30px rgba(201,168,76,0.3)}
+.step-title{font-family:var(--ff-ui);font-size:0.85rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--white);margin-bottom:0.75rem}
+.step-desc{font-size:0.83rem;color:var(--white-dim);line-height:1.7}
+
+/* ===== TESTIMONIALS ===== */
+#testimonials{padding:8rem 0}
+.testimonials-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem}
+.testimonial-card{background:var(--black-3);border:1px solid var(--border);border-radius:4px;padding:2.5rem;transition:var(--transition);position:relative}
+.testimonial-card:hover{border-color:var(--border-bright)}
+.testimonial-quote{font-family:var(--ff-display);font-size:3rem;color:var(--gold);line-height:0.5;margin-bottom:1.5rem;opacity:0.5}
+.testimonial-text{font-size:0.9rem;color:var(--white-dim);line-height:1.8;font-style:italic;margin-bottom:2rem}
+.testimonial-metrics{display:flex;gap:1.5rem;margin-bottom:1.5rem;padding:1rem;background:var(--black-4);border-radius:3px;border:1px solid var(--border)}
+.t-metric{text-align:center;flex:1}
+.t-metric-num{font-family:var(--ff-display);font-size:1.4rem;font-weight:600;color:var(--gold);display:block}
+.t-metric-label{font-size:0.65rem;font-family:var(--ff-ui);letter-spacing:0.1em;text-transform:uppercase;color:var(--white-dim)}
+.testimonial-author{display:flex;align-items:center;gap:1rem}
+.author-avatar{width:40px;height:40px;border-radius:50%;background:var(--gold-dim);display:flex;align-items:center;justify-content:center;font-family:var(--ff-display);font-weight:700;color:var(--black);flex-shrink:0}
+.author-name{font-family:var(--ff-ui);font-size:0.85rem;font-weight:600;color:var(--white)}
+.author-biz{font-size:0.75rem;color:var(--white-dim)}
+
+/* ===== SCRIPTS ===== */
+#scripts{padding:8rem 0;background:var(--black-2)}
+#scripts::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+#scripts{position:relative}
+.scripts-tabs{display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:2rem;justify-content:center}
+.script-tab{font-family:var(--ff-ui);font-size:0.72rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;padding:0.6rem 1.2rem;border-radius:2px;border:1px solid var(--border);color:var(--white-dim);transition:var(--transition);background:transparent}
+.script-tab:hover{border-color:var(--gold);color:var(--white)}
+.script-tab.active{background:var(--gold);color:var(--black);border-color:var(--gold)}
+.lang-toggle{display:flex;gap:0;background:var(--black-4);border:1px solid var(--border);border-radius:2px;padding:2px;margin:0 auto 2rem;width:fit-content}
+.lang-btn{font-family:var(--ff-ui);font-size:0.72rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;padding:0.5rem 1rem;border-radius:1px;border:none;background:transparent;color:var(--white-dim);cursor:pointer;transition:var(--transition)}
+.lang-btn.active{background:var(--gold);color:var(--black)}
+.scripts-list{display:grid;gap:1rem}
+.script-item{background:var(--black-3);border:1px solid var(--border);border-radius:4px;padding:1.5rem 2rem;transition:var(--transition)}
+.script-item:hover{border-color:var(--border-bright)}
+.script-type{font-family:var(--ff-ui);font-size:0.68rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold);margin-bottom:0.75rem}
+.script-content{font-size:0.9rem;color:var(--white-dim);line-height:1.8;font-style:italic}
+.script-actions{display:flex;gap:0.75rem;margin-top:1rem}
+.copy-btn{font-family:var(--ff-ui);font-size:0.68rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;padding:0.4rem 1rem;border:1px solid var(--border);border-radius:2px;color:var(--white-dim);background:transparent;cursor:pointer;transition:var(--transition)}
+.copy-btn:hover{border-color:var(--gold);color:var(--gold)}
+.copy-btn.copied{border-color:var(--gold);color:var(--gold);background:var(--gold-glow)}
+
+/* ===== CTA SECTION ===== */
+#cta{padding:8rem 0;text-align:center;position:relative;overflow:hidden}
+#cta::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 70% at 50% 50%, rgba(201,168,76,0.08) 0%, transparent 70%)}
+.cta-inner{position:relative;z-index:1}
+.cta-title{font-family:var(--ff-display);font-size:clamp(2.5rem,6vw,5rem);font-weight:300;line-height:1.1;letter-spacing:-0.02em;margin-bottom:1.5rem}
+.cta-title em{font-style:italic;color:var(--gold)}
+.cta-sub{color:var(--white-dim);font-size:1rem;max-width:480px;margin:0 auto 3rem}
+.cta-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:1rem}
+.whatsapp-btn{background:#25D366;color:#fff;display:inline-flex;align-items:center;gap:0.6rem}
+.whatsapp-btn:hover{background:#1ebe5a;transform:translateY(-1px);box-shadow:0 8px 30px rgba(37,211,102,0.3)}
+.call-btn{background:var(--black-3);color:var(--white);border:1px solid var(--border);display:inline-flex;align-items:center;gap:0.6rem}
+.call-btn:hover{border-color:var(--gold);color:var(--gold)}
+
+/* ===== FOOTER ===== */
+footer{padding:4rem 0 2rem;border-top:1px solid var(--border);background:var(--black-2)}
+.footer-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:4rem;margin-bottom:3rem}
+.footer-brand{font-family:var(--ff-display);font-size:1.8rem;font-weight:700;color:var(--gold);margin-bottom:1rem}
+.footer-brand span{color:var(--white);font-weight:300}
+.footer-desc{font-size:0.85rem;color:var(--white-dim);line-height:1.7;max-width:280px}
+.footer-title{font-family:var(--ff-ui);font-size:0.7rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold);margin-bottom:1.5rem}
+.footer-links{display:grid;gap:0.75rem}
+.footer-links a{font-size:0.85rem;color:var(--white-dim);transition:color 0.2s}
+.footer-links a:hover{color:var(--gold)}
+.footer-bottom{padding-top:2rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+.footer-copy{font-size:0.78rem;color:var(--white-dim)}
+.footer-admin-link{font-family:var(--ff-ui);font-size:0.68rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--white-faint);transition:color 0.2s;cursor:pointer}
+.footer-admin-link:hover{color:var(--white-dim)}
+
+/* ===== ADMIN DASHBOARD ===== */
+#admin-overlay{display:none;position:fixed;inset:0;z-index:9999;background:var(--black-2);overflow-y:auto}
+#admin-overlay.open{display:block}
+.admin-login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem}
+.admin-login-card{background:var(--black-3);border:1px solid var(--border);border-radius:6px;padding:3rem;width:100%;max-width:400px;position:relative;overflow:hidden}
+.admin-login-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.admin-logo{font-family:var(--ff-display);font-size:2rem;font-weight:700;color:var(--gold);text-align:center;margin-bottom:0.5rem}
+.admin-logo span{color:var(--white);font-weight:300}
+.admin-subtitle{font-size:0.8rem;color:var(--white-dim);text-align:center;font-family:var(--ff-ui);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:2.5rem}
+.form-group{margin-bottom:1.25rem}
+.form-label{display:block;font-family:var(--ff-ui);font-size:0.7rem;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--white-dim);margin-bottom:0.5rem}
+.form-input{width:100%;background:var(--black-4);border:1px solid var(--border);border-radius:3px;padding:0.85rem 1rem;color:var(--white);font-size:0.9rem;transition:var(--transition);outline:none}
+.form-input:focus{border-color:var(--gold)}
+.form-input::placeholder{color:rgba(245,240,232,0.25)}
+.admin-submit{width:100%;padding:1rem;background:var(--gold);color:var(--black);font-family:var(--ff-ui);font-size:0.8rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;border:none;border-radius:3px;cursor:pointer;transition:var(--transition);margin-top:0.5rem}
+.admin-submit:hover{background:var(--gold-light)}
+.login-error{display:none;font-size:0.8rem;color:#ff6b6b;text-align:center;margin-top:0.75rem;font-family:var(--ff-ui)}
+
+#admin-panel{display:none;min-height:100vh}
+#admin-panel.open{display:flex;flex-direction:column}
+.admin-header{background:var(--black-3);border-bottom:1px solid var(--border);padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.admin-logo-sm{font-family:var(--ff-display);font-size:1.4rem;font-weight:700;color:var(--gold)}
+.admin-logo-sm span{color:var(--white);font-weight:300}
+.admin-header-right{display:flex;align-items:center;gap:1rem}
+.admin-body{flex:1;display:flex}
+.admin-sidebar{width:220px;background:var(--black-3);border-right:1px solid var(--border);padding:1.5rem 0;flex-shrink:0}
+.admin-nav-item{display:flex;align-items:center;gap:0.75rem;padding:0.75rem 1.5rem;font-family:var(--ff-ui);font-size:0.8rem;font-weight:500;letter-spacing:0.05em;color:var(--white-dim);cursor:pointer;transition:var(--transition);border-left:2px solid transparent}
+.admin-nav-item:hover{color:var(--white);background:var(--gold-glow)}
+.admin-nav-item.active{color:var(--gold);border-left-color:var(--gold);background:var(--gold-glow)}
+.admin-icon{width:18px;height:18px;opacity:0.7}
+.admin-content{flex:1;padding:2.5rem;overflow-y:auto}
+.admin-section{display:none}
+.admin-section.active{display:block}
+.admin-section-title{font-family:var(--ff-display);font-size:1.8rem;font-weight:600;color:var(--white);margin-bottom:0.5rem}
+.admin-section-sub{font-size:0.85rem;color:var(--white-dim);margin-bottom:2rem}
+.admin-card{background:var(--black-3);border:1px solid var(--border);border-radius:4px;padding:1.5rem 2rem;margin-bottom:1.5rem}
+.admin-card-title{font-family:var(--ff-ui);font-size:0.75rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold);margin-bottom:1.25rem}
+.admin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;margin-bottom:1.5rem}
+.admin-pkg-card{background:var(--black-4);border:1px solid var(--border);border-radius:3px;padding:1.25rem}
+.admin-pkg-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.admin-pkg-name{font-family:var(--ff-ui);font-size:0.85rem;font-weight:700;color:var(--white)}
+.admin-pkg-price{font-family:var(--ff-display);font-size:1.2rem;font-weight:600;color:var(--gold)}
+.admin-pkg-actions{display:flex;gap:0.5rem;margin-top:1rem}
+.admin-btn{font-family:var(--ff-ui);font-size:0.68rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;padding:0.4rem 0.8rem;border-radius:2px;cursor:pointer;transition:var(--transition)}
+.admin-btn-edit{background:transparent;border:1px solid var(--border);color:var(--white-dim)}
+.admin-btn-edit:hover{border-color:var(--gold);color:var(--gold)}
+.admin-btn-del{background:transparent;border:1px solid rgba(255,80,80,0.3);color:rgba(255,80,80,0.6)}
+.admin-btn-del:hover{border-color:rgba(255,80,80,0.7);color:rgba(255,80,80,1)}
+.admin-btn-toggle{background:transparent;border:1px solid var(--border);color:var(--white-dim)}
+.admin-btn-toggle.active{border-color:var(--gold);color:var(--gold);background:var(--gold-glow)}
+.admin-btn-add{background:var(--gold);color:var(--black);border:none;padding:0.6rem 1.4rem;font-family:var(--ff-ui);font-size:0.75rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;border-radius:2px;cursor:pointer;transition:var(--transition)}
+.admin-btn-add:hover{background:var(--gold-light)}
+
+/* Modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:10000;align-items:center;justify-content:center;padding:2rem}
+.modal-overlay.open{display:flex}
+.modal{background:var(--black-3);border:1px solid var(--border);border-radius:6px;padding:2.5rem;width:100%;max-width:560px;max-height:85vh;overflow-y:auto;position:relative}
+.modal::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.modal-title{font-family:var(--ff-display);font-size:1.6rem;font-weight:600;color:var(--white);margin-bottom:0.25rem}
+.modal-sub{font-size:0.8rem;color:var(--white-dim);margin-bottom:2rem;font-family:var(--ff-ui);letter-spacing:0.05em}
+.modal-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.modal-form-grid .form-group{margin-bottom:0}
+.form-textarea{width:100%;background:var(--black-4);border:1px solid var(--border);border-radius:3px;padding:0.75rem 1rem;color:var(--white);font-size:0.85rem;resize:vertical;min-height:80px;outline:none;transition:var(--transition)}
+.form-textarea:focus{border-color:var(--gold)}
+.modal-actions{display:flex;gap:1rem;margin-top:1.5rem;justify-content:flex-end}
+.modal-close{position:absolute;top:1.25rem;right:1.25rem;background:transparent;border:1px solid var(--border);border-radius:2px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--white-dim);transition:var(--transition);font-size:1rem}
+.modal-close:hover{border-color:var(--gold);color:var(--gold)}
+
+/* Supabase config */
+.supabase-config{background:var(--black-4);border:1px solid var(--border);border-radius:4px;padding:1.5rem;margin-bottom:1.5rem}
+.config-status{display:flex;align-items:center;gap:0.5rem;font-family:var(--ff-ui);font-size:0.75rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:1rem}
+.status-dot{width:8px;height:8px;border-radius:50%;background:#666;flex-shrink:0}
+.status-dot.connected{background:#25D366}
+.status-dot.disconnected{background:#ff6b6b}
+
+/* Toasts */
+#toast-container{position:fixed;bottom:2rem;right:2rem;z-index:99999;display:flex;flex-direction:column;gap:0.75rem}
+.toast{display:flex;align-items:center;gap:0.75rem;padding:0.9rem 1.5rem;background:var(--black-3);border:1px solid var(--border);border-radius:3px;font-family:var(--ff-ui);font-size:0.8rem;font-weight:500;color:var(--white);box-shadow:var(--shadow);animation:toastIn 0.3s ease;min-width:250px}
+.toast.success{border-color:var(--gold)}
+.toast.error{border-color:#ff6b6b}
+.toast-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);flex-shrink:0}
+.toast.error .toast-dot{background:#ff6b6b}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+
+/* Script admin items */
+.script-admin-item{background:var(--black-4);border:1px solid var(--border);border-radius:3px;padding:1.25rem;margin-bottom:0.75rem}
+.script-admin-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem}
+.script-admin-label{font-family:var(--ff-ui);font-size:0.72rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold)}
+.script-admin-content{font-size:0.85rem;color:var(--white-dim);line-height:1.7}
+
+/* Testimonial admin */
+.testimonial-admin{background:var(--black-4);border:1px solid var(--border);border-radius:3px;padding:1.25rem;margin-bottom:0.75rem}
+.testimonial-admin-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem}
+
+/* Toggle switch */
+.toggle-wrap{display:flex;align-items:center;gap:0.75rem;font-family:var(--ff-ui);font-size:0.75rem;color:var(--white-dim)}
+.toggle{position:relative;display:inline-block;width:36px;height:20px}
+.toggle input{opacity:0;width:0;height:0}
+.slider{position:absolute;cursor:pointer;inset:0;background:var(--black-5);border-radius:20px;transition:0.3s;border:1px solid var(--border)}
+.slider:before{content:'';position:absolute;height:14px;width:14px;left:2px;bottom:2px;background:var(--white-dim);border-radius:50%;transition:0.3s}
+input:checked + .slider{background:var(--gold-dim)}
+input:checked + .slider:before{transform:translateX(16px);background:var(--gold)}
+
+/* Responsive */
+@media(max-width:1024px){
+  .about-grid{grid-template-columns:1fr;gap:3rem}
+  .footer-grid{grid-template-columns:1fr 1fr;gap:2rem}
+  .process-steps{grid-template-columns:repeat(2,1fr)}
+  .process-steps::before{display:none}
+}
+@media(max-width:768px){
+  .nav-links,.nav-cta{display:none}
+  #hamburger{display:flex}
+  .hero-stats{gap:1.5rem;flex-wrap:wrap}
+  .footer-grid{grid-template-columns:1fr}
+  .process-steps{grid-template-columns:1fr 1fr}
+  .admin-body{flex-direction:column}
+  .admin-sidebar{width:100%;border-right:none;border-bottom:1px solid var(--border);padding:0.75rem 0;display:flex;overflow-x:auto}
+  .admin-nav-item{white-space:nowrap;border-left:none;border-bottom:2px solid transparent;padding:0.6rem 1rem}
+  .admin-nav-item.active{border-bottom-color:var(--gold);border-left:none}
+  .modal-form-grid{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+  .process-steps{grid-template-columns:1fr}
+  .hero-stats{flex-direction:column;gap:1rem}
+  .packages-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="container">
+    <div class="nav-inner">
+      <div class="nav-logo">Xeron<span>.</span></div>
+      <div class="nav-links">
+        <a href="#about">About</a>
+        <a href="#services">Services</a>
+        <a href="#packages">Packages</a>
+        <a href="#process">Process</a>
+        <a href="#testimonials">Results</a>
+        <a href="#scripts">Scripts</a>
+      </div>
+      <div class="nav-cta">
+        <a href="#cta" class="btn btn-outline">Get Started</a>
+      </div>
+      <button id="hamburger" onclick="toggleMenu()">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div id="mobile-menu">
+  <button id="mobile-close" onclick="toggleMenu()">✕</button>
+  <a href="#about" onclick="toggleMenu()">About</a>
+  <a href="#services" onclick="toggleMenu()">Services</a>
+  <a href="#packages" onclick="toggleMenu()">Packages</a>
+  <a href="#process" onclick="toggleMenu()">Process</a>
+  <a href="#testimonials" onclick="toggleMenu()">Results</a>
+  <a href="#scripts" onclick="toggleMenu()">Scripts</a>
+  <a href="#cta" class="btn btn-gold" onclick="toggleMenu()">Get Started</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-tag"><span class="tag">Lead Generation Agency</span></div>
+      <h1 class="hero-title">
+        We help you get<br/>
+        <em>20–50 qualified</em><br/>
+        <strong>leads per month.</strong>
+      </h1>
+      <p class="hero-sub">Xeron runs precision paid ad campaigns for small local businesses — delivering consistent, high-quality leads that convert into real revenue.</p>
+      <div class="hero-actions">
+        <a href="https://wa.me/9779706984499?text=Hi%20Anish%2C%20I%20want%20a%20free%20consultation%20from%20Xeron." target="_blank" class="btn btn-gold">
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          WhatsApp Us
+        </a>
+        <a href="tel:+9779706984499" class="btn btn-outline">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 13.9a19.79 19.79 0 01-3.07-8.67A2 2 0 012 3.18h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 11a16 16 0 006 6l1.19-1.19a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 18z"/></svg>
+          Call Now
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div>
+          <span class="hero-stat-num">10+</span>
+          <div class="hero-stat-label">Clients in 1 month</div>
+        </div>
+        <div>
+          <span class="hero-stat-num">₹11L</span>
+          <div class="hero-stat-label">Total Net Revenue</div>
+        </div>
+        <div>
+          <span class="hero-stat-num">50</span>
+          <div class="hero-stat-label">Max leads / month</div>
+        </div>
+        <div>
+          <span class="hero-stat-num">100%</span>
+          <div class="hero-stat-label">Paid Ads Focused</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track" id="marqueeTrack">
+    <span class="marquee-item">Lead Generation</span>
+    <span class="marquee-item">Paid Ads</span>
+    <span class="marquee-item">Facebook Ads</span>
+    <span class="marquee-item">Google Ads</span>
+    <span class="marquee-item">Video Editing</span>
+    <span class="marquee-item">Graphic Design</span>
+    <span class="marquee-item">Digital Marketing</span>
+    <span class="marquee-item">20–50 Leads / Month</span>
+    <span class="marquee-item">Lead Generation</span>
+    <span class="marquee-item">Paid Ads</span>
+    <span class="marquee-item">Facebook Ads</span>
+    <span class="marquee-item">Google Ads</span>
+    <span class="marquee-item">Video Editing</span>
+    <span class="marquee-item">Graphic Design</span>
+    <span class="marquee-item">Digital Marketing</span>
+    <span class="marquee-item">20–50 Leads / Month</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-left">
+        <div class="about-tag"><span class="tag">About Xeron</span></div>
+        <h2 class="about-title">Small businesses deserve <em style="font-style:italic;color:var(--gold)">big results.</em></h2>
+        <p class="about-body">Xeron is a performance-first lead generation agency built for small local businesses. We don't just run ads — we engineer the entire lead acquisition system from creative to conversion. Every campaign is built around one goal: getting you more paying customers.</p>
+        <p class="about-body">Founded by Anish Thapa Chhettri, Xeron has already generated over ₹11 lakhs in net revenue for clients in its very first month of operation — proof that the right strategy, executed precisely, delivers outsized results.</p>
+        <a href="#packages" class="btn btn-outline">View Packages</a>
+      </div>
+      <div class="about-right">
+        <div class="about-card">
+          <div class="about-metrics">
+            <div class="metric"><span class="metric-num">10+</span><span class="metric-label">Clients</span></div>
+            <div class="metric"><span class="metric-num">₹11L</span><span class="metric-label">Revenue Generated</span></div>
+            <div class="metric"><span class="metric-num">1</span><span class="metric-label">Month to Achieve</span></div>
+            <div class="metric"><span class="metric-num">50</span><span class="metric-label">Leads / Month</span></div>
+          </div>
+          <div class="founder-badge">
+            <div class="founder-avatar">A</div>
+            <div>
+              <div class="founder-name">Anish Thapa Chhettri</div>
+              <div class="founder-role">Founder & Lead Strategist, Xeron</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="container">
+    <div class="section-header">
+      <span class="tag">What We Do</span>
+      <span class="divider"></span>
+      <h2>Our <em style="font-style:italic;color:var(--gold)">Services</em></h2>
+      <p>Four specialized offerings, one unified goal — growing your business with measurable results.</p>
+    </div>
+    <div class="services-grid">
+      <div class="service-card" onclick="setActiveService('combined')">
+        <div class="service-icon">⚡</div>
+        <div class="service-name">Combined (All Services)</div>
+        <p class="service-desc">Our most powerful package — full-stack marketing. Video, design, and digital advertising working in total sync.</p>
+        <div class="service-arrow">Explore <span>→</span></div>
+      </div>
+      <div class="service-card" onclick="setActiveService('video')">
+        <div class="service-icon">🎬</div>
+        <div class="service-name">Video Editing Only</div>
+        <p class="service-desc">High-converting ad creatives and social content that stop the scroll and build brand authority instantly.</p>
+        <div class="service-arrow">Explore <span>→</span></div>
+      </div>
+      <div class="service-card" onclick="setActiveService('design')">
+        <div class="service-icon">🎨</div>
+        <div class="service-name">Graphic Design Only</div>
+        <p class="service-desc">Premium visuals — ads, posts, branding assets — crafted to reflect the quality your business deserves.</p>
+        <div class="service-arrow">Explore <span>→</span></div>
+      </div>
+      <div class="service-card" onclick="setActiveService('marketing')">
+        <div class="service-icon">📈</div>
+        <div class="service-name">Digital Marketing Only</div>
+        <p class="service-desc">Precision paid advertising on Meta and Google — targeted, optimized, and performance-tracked every step.</p>
+        <div class="service-arrow">Explore <span>→</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PACKAGES -->
+<section id="packages">
+  <div class="container">
+    <div class="section-header">
+      <span class="tag">Pricing</span>
+      <span class="divider"></span>
+      <h2>Choose Your <em style="font-style:italic;color:var(--gold)">Package</em></h2>
+      <p>Transparent pricing built for every stage of your business growth.</p>
+    </div>
+    <div class="service-tabs">
+      <button class="service-tab active" onclick="setActiveService('combined');switchTab(this)">Combined</button>
+      <button class="service-tab" onclick="setActiveService('video');switchTab(this)">Video Editing</button>
+      <button class="service-tab" onclick="setActiveService('design');switchTab(this)">Graphic Design</button>
+      <button class="service-tab" onclick="setActiveService('marketing');switchTab(this)">Digital Marketing</button>
+    </div>
+    <div id="packages-container" class="packages-grid">
+      <!-- Dynamically rendered -->
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="container">
+    <div class="section-header">
+      <span class="tag">How It Works</span>
+      <span class="divider"></span>
+      <h2>Our <em style="font-style:italic;color:var(--gold)">Process</em></h2>
+      <p>A systematic 4-step approach that transforms your ad spend into consistent revenue.</p>
+    </div>
+    <div class="process-steps">
+      <div class="process-step">
+        <div class="step-num">01</div>
+        <div class="step-title">Audit</div>
+        <p class="step-desc">We analyze your business, competitors, target market, and existing funnel to find the highest-leverage opportunities.</p>
+      </div>
+      <div class="process-step">
+        <div class="step-num">02</div>
+        <div class="step-title">Strategy</div>
+        <p class="step-desc">Custom campaign architecture — ad creatives, copy, audiences, budgets — built specifically for your business and goals.</p>
+      </div>
+      <div class="process-step">
+        <div class="step-num">03</div>
+        <div class="step-title">Execution</div>
+        <p class="step-desc">We launch, monitor, and optimize your campaigns daily — testing, iterating, and scaling what works.</p>
+      </div>
+      <div class="process-step">
+        <div class="step-num">04</div>
+        <div class="step-title">Scaling</div>
+        <p class="step-desc">Once results are proven, we scale aggressively — compounding your returns and turning leads into long-term revenue.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="container">
+    <div class="section-header">
+      <span class="tag">Client Results</span>
+      <span class="divider"></span>
+      <h2>Proof That It <em style="font-style:italic;color:var(--gold)">Works</em></h2>
+      <p>Real numbers from real businesses. These results speak for themselves.</p>
+    </div>
+    <div id="testimonials-container" class="testimonials-grid">
+      <!-- Dynamically rendered -->
+    </div>
+  </div>
+</section>
+
+<!-- SCRIPTS -->
+<section id="scripts">
+  <div class="container">
+    <div class="section-header">
+      <span class="tag">Sales Scripts</span>
+      <span class="divider"></span>
+      <h2>Outreach <em style="font-style:italic;color:var(--gold)">Scripts</em></h2>
+      <p>Battle-tested scripts in English and Nepali for cold calls, WhatsApp, and email.</p>
+    </div>
+    <div class="scripts-tabs">
+      <button class="script-tab active" onclick="switchScriptTab('cold-call',this)">Cold Call</button>
+      <button class="script-tab" onclick="switchScriptTab('whatsapp',this)">WhatsApp</button>
+      <button class="script-tab" onclick="switchScriptTab('email',this)">Email</button>
+    </div>
+    <div class="lang-toggle">
+      <button class="lang-btn active" id="langEN" onclick="switchLang('en')">English</button>
+      <button class="lang-btn" id="langNP" onclick="switchLang('np')">नेपाली</button>
+      <button class="lang-btn" id="langMX" onclick="switchLang('mx')">Mixed</button>
+    </div>
+    <div id="scripts-container" class="scripts-list">
+      <!-- Dynamically rendered -->
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="container">
+    <div class="cta-inner">
+      <span class="tag" style="margin-bottom:1.5rem;display:inline-flex">Free Consultation</span>
+      <h2 class="cta-title">Ready to <em>grow?</em><br/>Let's talk.</h2>
+      <p class="cta-sub">Book a free 10-minute consultation and discover exactly how we'll get you 20–50 qualified leads per month.</p>
+      <div class="cta-actions">
+        <a href="https://wa.me/9779706984499?text=Hi%20Anish%2C%20I%20want%20a%20free%20consultation%20from%20Xeron." target="_blank" class="btn btn-gold whatsapp-btn">
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          WhatsApp — Free Consult
+        </a>
+        <a href="tel:+9779706984499" class="btn call-btn">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 13.9a19.79 19.79 0 01-3.07-8.67A2 2 0 012 3.18h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 11a16 16 0 006 6l1.19-1.19a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 18z"/></svg>
+          Call Anish
+        </a>
+        <a href="mailto:anish@xeron.agency" class="btn btn-outline">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          Email Us
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">Xeron<span>.</span></div>
+        <p class="footer-desc">Lead generation for small local businesses. We run precision paid ad campaigns that deliver 20–50 qualified leads per month.</p>
+      </div>
+      <div>
+        <div class="footer-title">Navigation</div>
+        <div class="footer-links">
+          <a href="#about">About</a>
+          <a href="#services">Services</a>
+          <a href="#packages">Packages</a>
+          <a href="#process">Process</a>
+          <a href="#testimonials">Results</a>
+          <a href="#scripts">Scripts</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-title">Get In Touch</div>
+        <div class="footer-links">
+          <a href="https://wa.me/9779706984499" target="_blank">WhatsApp</a>
+          <a href="tel:+9779706984499">Call Us</a>
+          <a href="mailto:anish@xeron.agency">Email</a>
+        </div>
+        <div style="margin-top:1.5rem;font-size:0.8rem;color:var(--white-dim)">
+          <div style="margin-bottom:0.3rem">Anish Thapa Chhettri</div>
+          <div style="font-size:0.75rem;color:var(--white-faint)">Founder, Xeron</div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2025 Xeron. All rights reserved.</div>
+      <span class="footer-admin-link" onclick="openAdmin()">Admin</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ADMIN OVERLAY -->
+<div id="admin-overlay">
+  <!-- LOGIN -->
+  <div id="admin-login" class="admin-login">
+    <div class="admin-login-card">
+      <div class="admin-logo">Xeron<span>.</span></div>
+      <div class="admin-subtitle">Admin Dashboard</div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="admin-password" class="form-input" placeholder="Enter admin password" onkeydown="if(event.key==='Enter')attemptLogin()"/>
+      </div>
+      <button class="admin-submit" onclick="attemptLogin()">Access Dashboard</button>
+      <div class="login-error" id="login-error">Incorrect password. Please try again.</div>
+      <div style="margin-top:1.5rem;text-align:center">
+        <button onclick="closeAdmin()" style="font-family:var(--ff-ui);font-size:0.75rem;color:var(--white-dim);background:none;border:none;cursor:pointer;text-decoration:underline">← Back to site</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN PANEL -->
+  <div id="admin-panel">
+    <div class="admin-header">
+      <div class="admin-logo-sm">Xeron<span>.</span> <span style="font-family:var(--ff-ui);font-size:0.7rem;color:var(--white-dim);letter-spacing:0.1em;text-transform:uppercase;margin-left:0.5rem">Admin</span></div>
+      <div class="admin-header-right">
+        <span id="admin-supabase-status" style="font-family:var(--ff-ui);font-size:0.7rem;color:var(--white-dim)">⬤ Local Mode</span>
+        <button class="btn btn-ghost" onclick="closeAdmin()">← Exit</button>
+      </div>
+    </div>
+    <div class="admin-body">
+      <div class="admin-sidebar">
+        <div class="admin-nav-item active" onclick="showAdminSection('packages',this)">
+          <svg class="admin-icon" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"/></svg>
+          Packages
+        </div>
+        <div class="admin-nav-item" onclick="showAdminSection('scripts-admin',this)">
+          <svg class="admin-icon" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+          Scripts
+        </div>
+        <div class="admin-nav-item" onclick="showAdminSection('testimonials-admin',this)">
+          <svg class="admin-icon" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>
+          Testimonials
+        </div>
+        <div class="admin-nav-item" onclick="showAdminSection('supabase-config',this)">
+          <svg class="admin-icon" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 14.25h13.5m-13.5 0a3 3 0 01-3-3m3 3a3 3 0 100 6h13.5a3 3 0 100-6m-16.5-3a3 3 0 013-3h13.5a3 3 0 013 3m-19.5 0a4.5 4.5 0 01.9-2.7L5.737 5.1a3.375 3.375 0 012.7-1.35h7.126c1.062 0 2.062.5 2.7 1.35l2.587 3.45a4.5 4.5 0 01.9 2.7m0 0a3 3 0 01-3 3m0 3h.008v.008h-.008v-.008zm0-6h.008v.008h-.008v-.008zm-3 6h.008v.008h-.008v-.008zm0-6h.008v.008h-.008v-.008z"/></svg>
+          Supabase
+        </div>
+      </div>
+      <div class="admin-content">
+
+        <!-- PACKAGES ADMIN -->
+        <div class="admin-section active" id="admin-packages">
+          <div class="admin-section-title">Packages</div>
+          <div class="admin-section-sub">Add, edit, delete, or toggle visibility of service packages.</div>
+          <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:1.5rem">
+            <button class="admin-btn admin-btn-add" onclick="openPackageModal()">+ Add Package</button>
+            <select id="admin-service-filter" class="form-input" style="width:auto;padding:0.5rem 1rem;font-size:0.8rem" onchange="renderAdminPackages()">
+              <option value="combined">Combined</option>
+              <option value="video">Video Editing</option>
+              <option value="design">Graphic Design</option>
+              <option value="marketing">Digital Marketing</option>
+            </select>
+          </div>
+          <div id="admin-packages-list" class="admin-grid"></div>
+        </div>
+
+        <!-- SCRIPTS ADMIN -->
+        <div class="admin-section" id="admin-scripts-admin">
+          <div class="admin-section-title">Scripts</div>
+          <div class="admin-section-sub">Edit cold call, WhatsApp, and email scripts in English and Nepali.</div>
+          <div class="scripts-tabs" style="justify-content:flex-start;margin-bottom:1.5rem">
+            <button class="script-tab active" onclick="switchAdminScriptTab('cold-call',this)">Cold Call</button>
+            <button class="script-tab" onclick="switchAdminScriptTab('whatsapp',this)">WhatsApp</button>
+            <button class="script-tab" onclick="switchAdminScriptTab('email',this)">Email</button>
+          </div>
+          <div id="admin-scripts-list"></div>
+          <button class="admin-btn admin-btn-add" style="margin-top:1rem" onclick="saveScripts()">Save All Scripts</button>
+        </div>
+
+        <!-- TESTIMONIALS ADMIN -->
+        <div class="admin-section" id="admin-testimonials-admin">
+          <div class="admin-section-title">Testimonials</div>
+          <div class="admin-section-sub">Add or edit client testimonials and results.</div>
+          <button class="admin-btn admin-btn-add" onclick="openTestimonialModal()" style="margin-bottom:1.5rem">+ Add Testimonial</button>
+          <div id="admin-testimonials-list"></div>
+        </div>
+
+        <!-- SUPABASE CONFIG -->
+        <div class="admin-section" id="admin-supabase-config">
+          <div class="admin-section-title">Supabase Integration</div>
+          <div class="admin-section-sub">Connect your Supabase project for real-time cloud sync.</div>
+          <div class="admin-card">
+            <div class="admin-card-title">Connection Settings</div>
+            <div class="config-status">
+              <div class="status-dot disconnected" id="supa-dot"></div>
+              <span id="supa-status-text">Not Connected</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Supabase Project URL</label>
+              <input type="text" id="supa-url" class="form-input" placeholder="https://xxxxx.supabase.co"/>
+            </div>
+            <div class="form-group" style="margin-top:1rem">
+              <label class="form-label">Supabase Anon Key</label>
+              <input type="text" id="supa-key" class="form-input" placeholder="eyJ..."/>
+            </div>
+            <button class="admin-btn admin-btn-add" style="margin-top:1.25rem" onclick="connectSupabase()">Connect & Test</button>
+          </div>
+          <div class="admin-card" style="margin-top:1.5rem">
+            <div class="admin-card-title">Supabase Schema</div>
+            <p style="font-size:0.85rem;color:var(--white-dim);margin-bottom:1rem">Create the following tables in your Supabase project:</p>
+            <pre style="background:var(--black-4);padding:1.25rem;border-radius:3px;border:1px solid var(--border);font-size:0.78rem;color:var(--gold);line-height:1.7;overflow-x:auto">-- packages
+CREATE TABLE packages (
+  id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
+  service text NOT NULL,
+  tier text NOT NULL,
+  name text,
+  price text,
+  duration text,
+  leads text,
+  features text[],
+  extras text,
+  visible boolean DEFAULT true,
+  created_at timestamptz DEFAULT now()
+);
+
+-- scripts
+CREATE TABLE scripts (
+  id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
+  type text NOT NULL,
+  lang text NOT NULL,
+  label text NOT NULL,
+  content text NOT NULL,
+  updated_at timestamptz DEFAULT now()
+);
+
+-- testimonials
+CREATE TABLE testimonials (
+  id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
+  client_name text,
+  business text,
+  quote text,
+  leads text,
+  conversion text,
+  revenue text,
+  visible boolean DEFAULT true,
+  created_at timestamptz DEFAULT now()
+);</pre>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PACKAGE MODAL -->
+<div class="modal-overlay" id="pkg-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closePkgModal()">✕</button>
+    <div class="modal-title" id="pkg-modal-title">Add Package</div>
+    <div class="modal-sub">Fill in the package details below</div>
+    <input type="hidden" id="pkg-id"/>
+    <div class="modal-form-grid">
+      <div class="form-group">
+        <label class="form-label">Service</label>
+        <select id="pkg-service" class="form-input">
+          <option value="combined">Combined</option>
+          <option value="video">Video Editing</option>
+          <option value="design">Graphic Design</option>
+          <option value="marketing">Digital Marketing</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tier</label>
+        <select id="pkg-tier" class="form-input">
+          <option value="Basic">Basic</option>
+          <option value="Standard">Standard</option>
+          <option value="Advanced">Advanced</option>
+          <option value="Premium">Premium</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Name</label>
+        <input type="text" id="pkg-name" class="form-input" placeholder="e.g. Starter Growth"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Price</label>
+        <input type="text" id="pkg-price" class="form-input" placeholder="e.g. ₹15,000"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Duration</label>
+        <input type="text" id="pkg-duration" class="form-input" placeholder="e.g. per month"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Leads (if applicable)</label>
+        <input type="text" id="pkg-leads" class="form-input" placeholder="e.g. 20–30 leads/month"/>
+      </div>
+    </div>
+    <div class="form-group" style="margin-top:1rem">
+      <label class="form-label">Features (one per line)</label>
+      <textarea id="pkg-features" class="form-textarea" rows="5" placeholder="Facebook Ad Campaign&#10;Weekly Reporting&#10;Lead Tracking"></textarea>
+    </div>
+    <div class="form-group" style="margin-top:1rem">
+      <label class="form-label">Optional Extras</label>
+      <input type="text" id="pkg-extras" class="form-input" placeholder="e.g. Landing page design (+₹5,000)"/>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closePkgModal()">Cancel</button>
+      <button class="btn btn-gold" onclick="savePackage()">Save Package</button>
+    </div>
+  </div>
+</div>
+
+<!-- TESTIMONIAL MODAL -->
+<div class="modal-overlay" id="t-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeTModal()">✕</button>
+    <div class="modal-title" id="t-modal-title">Add Testimonial</div>
+    <div class="modal-sub">Enter client result details</div>
+    <input type="hidden" id="t-id"/>
+    <div class="modal-form-grid">
+      <div class="form-group">
+        <label class="form-label">Client Name</label>
+        <input type="text" id="t-name" class="form-input" placeholder="e.g. Ram Sharma"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Business</label>
+        <input type="text" id="t-biz" class="form-input" placeholder="e.g. Sharma Electronics"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Leads Generated</label>
+        <input type="text" id="t-leads" class="form-input" placeholder="e.g. 43"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Conversion Rate</label>
+        <input type="text" id="t-conv" class="form-input" placeholder="e.g. 28%"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Revenue Increase</label>
+        <input type="text" id="t-rev" class="form-input" placeholder="e.g. +₹2.4L"/>
+      </div>
+    </div>
+    <div class="form-group" style="margin-top:1rem">
+      <label class="form-label">Testimonial Quote</label>
+      <textarea id="t-quote" class="form-textarea" rows="3" placeholder="What the client said about Xeron..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeTModal()">Cancel</button>
+      <button class="btn btn-gold" onclick="saveTestimonial()">Save Testimonial</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container"></div>
+
+<!-- ============================== SCRIPTS ============================== -->
+<script>
+// ===== NAV SCROLL =====
+window.addEventListener('scroll',()=>{
+  document.getElementById('nav').classList.toggle('scrolled',window.scrollY>50);
+});
+
+function toggleMenu(){
+  document.getElementById('mobile-menu').classList.toggle('open');
+}
+
+// ===== DATA =====
+let supabaseClient = null;
+let appData = {
+  packages: {},
+  scripts: {},
+  testimonials: []
+};
+
+// Default packages
+const defaultPackages = {
+  combined: [
+    {id:'c1',service:'combined',tier:'Basic',name:'Starter Growth',price:'₹15,000',duration:'per month',leads:'15–20 leads/month',features:['Facebook Ad Campaign (1 ad set)','Basic graphic creatives (4/month)','Short-form video edit (2/month)','Monthly performance report','WhatsApp support'],extras:'Landing page design (+₹5,000)',visible:true},
+    {id:'c2',service:'combined',tier:'Standard',name:'Steady Growth',price:'₹25,000',duration:'per month',leads:'25–35 leads/month',features:['Facebook + Instagram Ads (3 ad sets)','Graphic creatives (8/month)','Video edits (4/month)','Bi-weekly reports','Lead tracking dashboard','Dedicated account manager'],extras:'Reels creation (+₹3,000)',visible:true,featured:true},
+    {id:'c3',service:'combined',tier:'Advanced',name:'Accelerator',price:'₹40,000',duration:'per month',leads:'35–45 leads/month',features:['Meta + Google Ads (6 ad sets)','Creatives (12/month)','Video edits (6/month)','Weekly reports + calls','A/B testing','CRM integration','Custom landing page'],extras:'SEO audit (+₹7,000)',visible:true},
+    {id:'c4',service:'combined',tier:'Premium',name:'Elite Scale',price:'₹65,000',duration:'per month',leads:'45–50+ leads/month',features:['Full-funnel Meta + Google ads','Unlimited creatives','Unlimited video edits','Daily monitoring & optimization','Live KPI dashboard','Dedicated strategist','Priority WhatsApp & call support','Monthly strategy session'],extras:'Everything included',visible:true}
+  ],
+  video: [
+    {id:'v1',service:'video',tier:'Basic',name:'Starter Edit',price:'₹5,000',duration:'per month',leads:'',features:['2 short-form video edits','Basic transitions & text','Background music','1 revision per video'],extras:'',visible:true},
+    {id:'v2',service:'video',tier:'Standard',name:'Content Creator',price:'₹10,000',duration:'per month',leads:'',features:['5 video edits','Color grading','Motion graphics & text animation','Subtitles','2 revisions per video'],extras:'Thumbnail design (+₹1,000)',visible:true,featured:true},
+    {id:'v3',service:'video',tier:'Advanced',name:'Brand Studio',price:'₹18,000',duration:'per month',leads:'',features:['10 video edits','Full color grading','Custom intro/outro','Animated text & transitions','Subtitles & captions','Priority turnaround'],extras:'',visible:true},
+    {id:'v4',service:'video',tier:'Premium',name:'Pro Studio',price:'₹30,000',duration:'per month',leads:'',features:['Unlimited short-form edits','Long-form video edit (1)','Full production quality','Custom branded templates','Rush delivery available','Direct WhatsApp feedback'],extras:'Long-form video (+₹5,000)',visible:true}
+  ],
+  design: [
+    {id:'d1',service:'design',tier:'Basic',name:'Visual Starter',price:'₹4,000',duration:'per month',leads:'',features:['4 social media graphics','Basic branding guidelines','2 revisions per design','Print-ready files'],extras:'',visible:true},
+    {id:'d2',service:'design',tier:'Standard',name:'Brand Builder',price:'₹8,000',duration:'per month',leads:'',features:['10 social media graphics','Stories + reels covers','Ad creatives (2)','Logo variations','3 revisions per design'],extras:'Business card design (+₹1,500)',visible:true,featured:true},
+    {id:'d3',service:'design',tier:'Advanced',name:'Brand Identity',price:'₹15,000',duration:'per month',leads:'',features:['20 graphics','Full brand kit','Ad creatives (5)','Brochure / flyer design','Presentation template','Unlimited revisions'],extras:'',visible:true},
+    {id:'d4',service:'design',tier:'Premium',name:'Full Brand Studio',price:'₹25,000',duration:'per month',leads:'',features:['Unlimited graphics','Complete brand identity','All marketing materials','Product catalogue design','Social media templates','Priority delivery'],extras:'Website banner set (+₹3,000)',visible:true}
+  ],
+  marketing: [
+    {id:'m1',service:'marketing',tier:'Basic',name:'Ad Starter',price:'₹8,000',duration:'per month',leads:'15–20 leads/month',features:['1 Facebook ad campaign','Basic audience targeting','Monthly report','₹5,000 suggested ad spend'],extras:'',visible:true},
+    {id:'m2',service:'marketing',tier:'Standard',name:'Growth Ads',price:'₹15,000',duration:'per month',leads:'25–35 leads/month',features:['Facebook + Instagram ads','3 ad sets with A/B testing','Bi-weekly reports','Lead tracking','₹10,000 suggested ad spend'],extras:'Google Ads (+₹5,000)',visible:true,featured:true},
+    {id:'m3',service:'marketing',tier:'Advanced',name:'Performance Pro',price:'₹25,000',duration:'per month',leads:'35–45 leads/month',features:['Meta + Google Ads','6 ad sets','Pixel setup & retargeting','Weekly reports + calls','Custom audiences','₹15,000 suggested ad spend'],extras:'',visible:true},
+    {id:'m4',service:'marketing',tier:'Premium',name:'Scale Machine',price:'₹45,000',duration:'per month',leads:'45–50+ leads/month',features:['Full Meta + Google ecosystem','Unlimited ad sets','Advanced retargeting','Daily optimization','Live dashboard','Dedicated strategist','₹25,000+ suggested ad spend'],extras:'Everything included',visible:true}
+  ]
+};
+
+// Default scripts — English, Nepali, Mixed (Nepali-English code-switch)
+const defaultScripts = {
+  'cold-call': {
+    en: [
+      {
+        id:'cc-en-1',
+        label:'📞 Script 1 — Opening (English)',
+        content:`YOU: "Hello, good [morning/afternoon], may I speak with the owner or manager please?"\n\nCLIENT: "[responds]"\n\nYOU: "Hello [Name], my name is Anish calling from Xeron — we're a digital marketing agency. I'll be very brief, I promise.\n\nWe specifically help small local businesses like yours generate 20 to 50 qualified customer leads every single month using targeted paid ads on Facebook and Google.\n\nI'm not here to sell you anything today — I'd love to ask you just 2 quick questions. Do you have about 2 minutes?"`
+      },
+      {
+        id:'cc-en-2',
+        label:'🔍 Script 2 — Qualification (English)',
+        content:`YOU: "Quick question — right now, how do you mostly get new customers? Is it mainly word of mouth, referrals, social media, walk-ins, or something else?"\n\nCLIENT: "[explains]"\n\nYOU: "Okay, that makes sense. And on average, would you say you're getting enough leads consistently, or is it more unpredictable month to month?"\n\nCLIENT: "[responds]"\n\nYOU: "That's actually exactly the problem we solve. Most small businesses rely on word of mouth which is great — but it's not predictable. We build a paid ads system that fills your pipeline with qualified leads on a consistent schedule."`
+      },
+      {
+        id:'cc-en-3',
+        label:'🎯 Script 3 — Pitch & Close (English)',
+        content:`YOU: "Based on what you just told me — here's what we'd do for you:\n\nWe run a targeted ad campaign on Facebook or Google, specifically aimed at people in your area who are actively looking for [their service]. We handle everything — the creative, the copy, the targeting, and the optimization.\n\nWe've already done this for 10+ businesses this month alone, and we're generating real, measurable results.\n\nI'd love to set up a free 10-minute strategy call — no pitch, just us looking at your business and showing you exactly what's possible. Can we schedule that this week?"\n\n[IF HESITANT]\nYOU: "Totally understand. How about this — I'll send you a quick WhatsApp message with a couple of our results so you can see what we've done. No pressure at all. What's the best number to reach you on WhatsApp?"`
+      }
+    ],
+    np: [
+      {
+        id:'cc-np-1',
+        label:'📞 Script 1 — Opening (नेपाली)',
+        content:`तपाईं: "नमस्कार, के म साहुजी वा म्यानेजरसँग कुरा गर्न सक्छु?"\n\nक्लाइन्ट: "[जवाफ दिन्छ]"\n\nतपाईं: "नमस्कार [नाम], म अनिश बोल्दैछु — Xeron डिजिटल मार्केटिङ एजेन्सीबाट। धेरै समय लिन्न, एक मिनेट मात्र।\n\nहामी तपाईं जस्ता साना स्थानीय व्यवसायहरूलाई हरेक महिना Facebook र Google मा paid ads चलाएर २०–५० जना qualified customers ल्याउन मद्दत गर्छौं।\n\nआज केही बेच्न आएको होइन — बस् २ वटा सानो प्रश्न सोध्न चाहन्छु। के तपाईंसँग २ मिनेट छ?"`
+      },
+      {
+        id:'cc-np-2',
+        label:'🔍 Script 2 — Qualification (नेपाली)',
+        content:`तपाईं: "एउटा कुरा सोध्न सक्छु — अहिले तपाईंको नयाँ ग्राहकहरू मुख्यतः कसरी आउँछन्? Word of mouth बाट? Referral बाट? Social media बाट? Walk-in बाट?"\n\nक्लाइन्ट: "[बताउँछ]"\n\nतपाईं: "हुन्छ, बुझें। अनि हरेक महिना ग्राहकहरू नियमित रूपमा आउँछन् कि कहिलेकाहीं कम-बढी हुन्छ?"\n\nक्लाइन्ट: "[जवाफ दिन्छ]"\n\nतपाईं: "यही नै हामीले solve गर्ने समस्या हो। Word of mouth राम्रो हो — तर त्यो predictable हुँदैन। हामी एउटा paid ads system बनाउँछौं जसले तपाईंलाई हरेक हप्ता नियमित ग्राहकहरू दिन्छ।"`
+      },
+      {
+        id:'cc-np-3',
+        label:'🎯 Script 3 — Pitch & Close (नेपाली)',
+        content:`तपाईं: "तपाईंले भनेको सुनेर — हामी तपाईंको लागि यसो गर्छौं:\n\nतपाईंको क्षेत्रमा [तपाईंको सेवा] खोजिरहेका मान्छेहरूलाई target गरेर Facebook वा Google मा campaign चलाउँछौं। Creative, copy, targeting, optimization — सबै हामी हेर्छौं।\n\nयस महिनामा मात्र १०+ व्यवसायहरूलाई यही गरेर real results दिएका छौं।\n\nएउटा free १० मिनेटको strategy call राख्न सकिन्छ — कुनै pressure छैन, बस् तपाईंको business हेरेर के possible छ देखाउँछौं। यो हप्ता मिल्छ कि?"\n\n[HESITANT भए]\nतपाईं: "ठिकै छ, कुनै problem छैन। म WhatsApp मा हाम्रा केही results पठाउँछु — तपाईंको WhatsApp number दिनुस् त?"`
+      }
+    ],
+    mx: [
+      {
+        id:'cc-mx-1',
+        label:'📞 Script 1 — Opening (Mixed)',
+        content:`Hello namaskar sir mero kura purwancal restro ko owner sanga hudaixah
+        <br>Client responds; no then ask for owners details or contact info
+        <br>Namaskar sir, mah madan xeron bata boldai xu 
+        hami resturants haru lai digitally grow garna rah more customers leunah help gaarxau 
+        and we saw your cafe ddetails tapai haru ko service ramro cah and you are doing well as wee but we believe we can help you get more customers 
+        if you havee time k hami yo related bheteyrah wah online mah kura garna milxa in detail when you are free `
+      },
+      {
+        id:'cc-mx-2',
+        label:'🔍 Script 2 — Qualification (Mixed)',
+        content:`तपाईं: "तपाईंको business मा अहिले customers कसरी आउँछन् mainly? Word of mouth? Social media? या walk-in?"\n\nक्लाइन्ट: "[बताउँछ]"\n\nतपाईं: "Okay, that makes sense। अनि monthly consistent आउँछ कि unpredictable हुन्छ?\n\nकारण — हामीले देखेको छ, most local businesses Word of mouth माथि depend गर्छन् — which is great, but it's not scalable। हामी त्यो gap fill गर्छौं — एउटा proper paid ads system राखेर।"`
+      },
+      {
+        id:'cc-mx-3',
+        label:'🎯 Script 3 — Pitch & Close (Mixed)',
+        content:`तपाईं: "यसो सोच्नुस् — तपाईंको area मा [तपाईंको service] खोजिरहेका मान्छेहरूलाई हामी target गर्छौं Facebook र Google मा। Ad creative, copy, targeting, daily optimization — everything हामी handle गर्छौं।\n\nThis month alone हामीले 10+ clients लाई real results दिइसक्यौं — actual leads, actual sales।\n\nएउटा free 10-minute call राखौं — no sales pitch, just हाम्रो team ले तपाईंको business हेरेर exactly के possible छ देखाउँछ। This week convenient हुन्छ कि?"\n\n[HESITANT भए]\nतपाईं: "No problem at all। म WhatsApp मा हाम्रो केही client results पठाउँछु — आफ्नै आँखाले हेर्नुस्। WhatsApp number दिनुस् त?"`
+      }
+    ]
+  },
+  'whatsapp': {
+    en: [
+      {
+        id:'wa-en-1',
+        label:'💬 Message 1 — Initial Outreach (English)',
+        content:`Hello [Name] 👋
+
+This is Anish from *Xeron* — a digital marketing agency based in Nepal.
+
+We help small local businesses get *20–50 qualified leads every month* using targeted Facebook and Google ads.
+
+We've already helped *10+ businesses this month* get consistent, measurable results.
+
+Would you be open to a quick *free 10-minute call* to see if we can do the same for you?
+
+No pressure — just a conversation. 🙏`
+      },
+      {
+        id:'wa-en-2',
+        label:'💬 Message 2 — Follow-Up (English)',
+        content:`Hello [Name], just following up on my previous message! 😊
+
+I know things get busy — I just wanted to share that one of our recent clients (a local shop similar to yours) went from *irregular walk-ins to 43 qualified leads in a single month* using our paid ads system.
+
+If you're curious how we did it, I'd love to show you in a quick call.
+
+Totally free, no commitment. Just reply *"Yes"* and I'll send you a time. 🙏`
+      },
+      {
+        id:'wa-en-3',
+        label:'💬 Message 3 — Value Drop (English)',
+        content:`Hi [Name] 👋
+
+Quick value for you — *3 biggest mistakes local businesses make with leads:*
+
+1️⃣ Relying only on word-of-mouth (not scalable)
+2️⃣ Posting on social media without paid promotion (very low reach)
+3️⃣ No follow-up system (losing warm leads)
+
+We fix all 3 with a proven paid ads system.
+
+Interested in a free audit of your current lead generation? Takes just 10 minutes. 📞`
+      },
+      {
+        id:'wa-en-4',
+        label:'💬 Message 4 — Final Close (English)',
+        content:`Hello [Name], this will be my last message — I don't want to be a bother! 🙏
+
+If you ever need *consistent, qualified leads* for your business using paid ads, I'm just a message away.
+
+*Anish Thapa Chhettri*
+Founder, Xeron
+📞 +977-9706984499
+🌐 xeron.agency`
+      }
+    ],
+    np: [
+      {
+        id:'wa-np-1',
+        label:'💬 Message 1 — Initial Outreach (नेपाली)',
+        content:`नमस्कार [नाम] जी 👋
+
+म अनिश — *Xeron* Digital Marketing Agency बाट।
+
+हामी साना local businesses हरूलाई Facebook र Google Ads बाट *हरेक महिना २०–५० qualified customers* ल्याउन मद्दत गर्छौं।
+
+यस महिना मात्रै *१०+ businesses* लाई real results दिइसकेका छौं।
+
+के तपाईं *free १० मिनेटको call* मा तपाईंको business को लागि के possible छ हेर्न चाहनुहुन्छ?
+
+कुनै pressure छैन — बस् एउटा कुराकानी। 🙏`
+      },
+      {
+        id:'wa-np-2',
+        label:'💬 Message 2 — Follow-Up (नेपाली)',
+        content:`नमस्कार [नाम] जी, अघिल्लो message को follow-up गर्दैछु! 😊
+
+व्यस्त हुनुहुन्छ भन्ने थाहा छ — बस् share गर्न चाहन्थें कि हाम्रो एउटा recent client (तपाईं जस्तै local shop) ले *एक महिनामा ४३ qualified leads* पाए paid ads बाट।
+
+यो कसरी भयो भनेर देखाउन मलाई खुशी लाग्छ — free call मा।
+
+Reply मा *"हुन्छ"* भन्नुस् — म time पठाउँछु। 🙏`
+      },
+      {
+        id:'wa-np-3',
+        label:'💬 Message 3 — Value Drop (नेपाली)',
+        content:`नमस्कार [नाम] जी 👋
+
+*Local businesses ले leads मा गर्ने ३ ठूला गल्तीहरू:*
+
+1️⃣ Word of mouth मात्रमा भर पर्नु (scalable छैन)
+2️⃣ Paid promotion बिना social media post गर्नु (reach धेरै कम)
+3️⃣ Follow-up system नहुनु (warm leads गुम्छन्)
+
+हामी यी तीनवटै solve गर्छौं — proven paid ads system बाट।
+
+तपाईंको current lead generation को free audit चाहनुहुन्छ? सिर्फ १० मिनेट लाग्छ। 📞`
+      },
+      {
+        id:'wa-np-4',
+        label:'💬 Message 4 — Final Close (नेपाली)',
+        content:`नमस्कार [नाम] जी, यो मेरो अन्तिम message हो — बढी disturb गर्न चाहँदिन! 🙏
+
+यदि कहिल्यै तपाईंको business लाई *नियमित qualified leads* चाहिए paid ads बाट — म यहीँ छु।
+
+*अनिश थापा छेत्री*
+Founder, Xeron
+📞 +977-9706984499`
+      }
+    ],
+    mx: [
+      {
+        id:'wa-mx-1',
+        label:'💬 Message 1 — Initial Outreach (Mixed)',
+        content:`Hello [Name] जी 👋
+
+म Anish — *Xeron* बाट। We're a digital marketing agency।
+
+हाम्रो काम के हो भने — तपाईं जस्ता local businesses लाई *Facebook र Google Ads* बाट *monthly 20–50 qualified leads* दिनु।
+
+This month alone हामीले *10+ businesses* लाई real, measurable results दियौं।
+
+के एउटा *free 10-minute call* गर्न सकिन्छ? Just to show you what's possible for your business।
+
+No pressure at all 🙏`
+      },
+      {
+        id:'wa-mx-2',
+        label:'💬 Message 2 — Follow-Up (Mixed)',
+        content:`Hello [Name] जी, just एउटा follow-up! 😊
+
+I know you're busy — बस् एउटा quick example share गर्न चाहन्थें।
+
+हाम्रो एक client — तपाईं जस्तै local shop — *एक महिनामा 43 qualified leads* पाउनुभयो। उहाँले previously word of mouth मात्र use गर्नुहुन्थ्यो।
+
+यो कसरी गर्‍यौं भनेर देखाउन सक्छु — *free call* मा। Just reply *"हुन्छ"* 🙏`
+      },
+      {
+        id:'wa-mx-3',
+        label:'💬 Message 3 — Value Drop (Mixed)',
+        content:`Hey [Name] जी 👋
+
+Quick value — *local businesses ले leads मा गर्ने 3 biggest mistakes:*
+
+1️⃣ Word of mouth मात्र — great but not scalable
+2️⃣ Organic social media posts — reach almost zero छ without ads
+3️⃣ No follow-up system — warm leads गुम्छन्
+
+हामी यी सबै fix गर्छौं एउटा proven system बाट।
+
+Free 10-minute audit चाहिन्छ? तपाईंको current setup हेरेर exactly के improve गर्न सकिन्छ भनिदिन्छौं। 📞`
+      },
+      {
+        id:'wa-mx-4',
+        label:'💬 Message 4 — Final Close (Mixed)',
+        content:`Hello [Name] जी — यो मेरो last message हो, bother गर्न चाहँदिन! 🙏
+
+Whenever तपाईंलाई *consistent, qualified leads* चाहिए business को लागि — I'm just a message away।
+
+*Anish Thapa Chhettri*
+Founder, Xeron
+📞 +977-9706984499
+💬 wa.me/9779706984499`
+      }
+    ]
+  },
+  'email': {
+    en: [
+      {
+        id:'em-en-1',
+        label:'📧 Subject Line (English)',
+        content:`How [Business Name] can get 20–50 qualified leads per month`
+      },
+      {
+        id:'em-en-2',
+        label:'📧 Cold Email Body (English)',
+        content:`Hello [Name],
+
+My name is Anish Thapa from Xeron — a digital marketing agency that helps small local businesses generate 20–50 qualified leads per month using paid Facebook and Google ads.
+
+I came across your business and noticed there's a real opportunity to bring you more consistent customers — without relying on word of mouth or unpredictable foot traffic.
+
+Here's what we've done for businesses like yours this month:
+→ 43 qualified leads for a local retail shop
+→ 31 booked appointments for a beauty salon
+→ 28 service inquiries for an auto repair center
+
+All from targeted paid ads. Real results, measurable ROI.
+
+I'd love to offer you a completely free 10-minute strategy call — no sales pitch, just a look at your business and what we'd do differently.
+
+Would [Day] or [Day] this week work for you?
+
+Best regards,
+Anish Thapa Chhettri
+Founder, Xeron
+📞 +977-9706984499
+💬 wa.me/9779706984499`
+      },
+      {
+        id:'em-en-3',
+        label:'📧 Follow-Up Email (English)',
+        content:`Hello [Name],
+
+Just following up on my email from earlier this week — I wanted to make sure it didn't get buried!
+
+Quick recap: we help small local businesses get 20–50 qualified leads per month using paid ads. We've helped 10+ clients this month alone.
+
+If you're even a little curious, a free 10-minute call is all it takes. No commitment, no pressure.
+
+You can also reach me directly on WhatsApp: +977-9706984499
+
+Best,
+Anish — Xeron`
+      }
+    ],
+    np: [
+      {
+        id:'em-np-1',
+        label:'📧 Subject Line (नेपाली)',
+        content:`[Business Name] लाई हरेक महिना २०–५० qualified customers ल्याउन सकिन्छ`
+      },
+      {
+        id:'em-np-2',
+        label:'📧 Cold Email Body (नेपाली)',
+        content:`नमस्कार [नाम] जी,
+
+म अनिश थापा — Xeron डिजिटल मार्केटिङ एजेन्सीबाट। हामी साना local businesses हरूलाई Facebook र Google Ads बाट हरेक महिना २०–५० जना qualified customers ल्याउन मद्दत गर्छौं।
+
+तपाईंको व्यवसाय हेरेर लाग्यो — थप नियमित customers ल्याउने राम्रो opportunity छ, word of mouth वा unpredictable foot traffic मा निर्भर नभई।
+
+यस महिना हामीले गरेका केही results:
+→ एउटा local retail shop लाई ४३ qualified leads
+→ एउटा beauty salon लाई ३१ booked appointments
+→ एउटा auto repair center लाई २८ service inquiries
+
+सबै targeted paid ads बाट। Real results, measurable ROI।
+
+तपाईंलाई एउटा completely free १० मिनेटको strategy call offer गर्न चाहन्छु — कुनै pressure छैन, बस् तपाईंको business हेरेर के possible छ देखाउँछु।
+
+[Day] वा [Day] यो हप्ता मिल्छ कि?
+
+सधन्यवाद,
+अनिश थापा छेत्री
+Founder, Xeron
+📞 +977-9706984499
+💬 wa.me/9779706984499`
+      },
+      {
+        id:'em-np-3',
+        label:'📧 Follow-Up Email (नेपाली)',
+        content:`नमस्कार [नाम] जी,
+
+अघिल्लो email को follow-up गर्दैछु — missed भएको होला भनेर।
+
+Short reminder: हामी local businesses लाई paid ads बाट हरेक महिना २०–५० qualified leads दिन्छौं। यस महिना १०+ clients लाई results दिइसक्यौं।
+
+एक पटक free १० मिनेट call गरौं — कुनै commitment छैन।
+
+WhatsApp मा पनि reach गर्न सक्नुहुन्छ: +977-9706984499
+
+धन्यवाद,
+अनिश — Xeron`
+      }
+    ],
+    mx: [
+      {
+        id:'em-mx-1',
+        label:'📧 Subject Line (Mixed)',
+        content:`[Business Name] को लागि monthly 20–50 qualified leads — free consultation`
+      },
+      {
+        id:'em-mx-2',
+        label:'📧 Cold Email Body (Mixed)',
+        content:`Hello [Name] जी,
+
+म Anish Thapa — Xeron बाट। We're a digital marketing agency — हामी local businesses लाई Facebook र Google Ads बाट *monthly 20–50 qualified customers* ल्याउन help गर्छौं।
+
+तपाईंको business हेरेर लाग्यो — there's a clear opportunity to get more consistent customers, without relying only on word of mouth।
+
+This month alone, हाम्रा clients ले:
+→ 43 qualified leads (local retail shop)
+→ 31 booked appointments (beauty salon)  
+→ 28 service inquiries (auto repair)
+
+पाए — सबै targeted paid ads बाट।
+
+I'd love to offer you a *completely free 10-minute strategy call* — कुनै sales pitch छैन, बस् तपाईंको business लाई के possible छ देखाउँछु।
+
+This week convenient हुन्छ?
+
+Best regards,
+Anish Thapa Chhettri
+Founder, Xeron
+📞 +977-9706984499
+💬 wa.me/9779706984499`
+      },
+      {
+        id:'em-mx-3',
+        label:'📧 Follow-Up Email (Mixed)',
+        content:`Hello [Name] जी,
+
+Just एउटा quick follow-up — earlier email missed भएको होला।
+
+Reminder: हामी local businesses लाई paid ads बाट monthly 20–50 qualified leads दिन्छौं। This month 10+ clients लाई results दिइसक्यौं।
+
+एउटा free 10-minute call — no commitment, no pressure।
+
+WhatsApp: +977-9706984499
+
+Best,
+Anish — Xeron`
+      }
+    ]
+  }
+};
+
+// Default testimonials
+const defaultTestimonials = [
+  {id:'t1',client_name:'Bikash Shrestha',business:'Shrestha Furniture House',quote:"Xeron completely changed how we get customers. Within 3 weeks we had more inquiries than the entire previous quarter.",leads:'43',conversion:'28%',revenue:'+₹2.4L',visible:true},
+  {id:'t2',client_name:'Priya Tamang',business:'Tamang Beauty Salon',quote:"I was skeptical about paid ads, but Anish and the Xeron team delivered exactly what they promised. My salon is fully booked now.",leads:'31',conversion:'35%',revenue:'+₹1.2L',visible:true},
+  {id:'t3',client_name:'Rohan Karki',business:'Karki Auto Services',quote:"Professional, fast, and results-driven. Our Google Ads campaign brought us more leads in 2 weeks than our website had in 6 months.",leads:'28',conversion:'22%',revenue:'+₹1.8L',visible:true}
+];
+
+// ===== INIT =====
+function init(){
+  // Load from localStorage if available
+  const saved = localStorage.getItem('xeron_data');
+  if(saved){
+    try{
+      const parsed = JSON.parse(saved);
+      appData.packages = parsed.packages || JSON.parse(JSON.stringify(defaultPackages));
+      appData.scripts = parsed.scripts || JSON.parse(JSON.stringify(defaultScripts));
+      appData.testimonials = parsed.testimonials || JSON.parse(JSON.stringify(defaultTestimonials));
+    }catch(e){
+      resetToDefaults();
+    }
+  } else {
+    resetToDefaults();
+  }
+
+  // Load supabase creds
+  const supaCreds = localStorage.getItem('xeron_supa');
+  if(supaCreds){
+    try{
+      const c = JSON.parse(supaCreds);
+      document.getElementById('supa-url').value = c.url || '';
+      document.getElementById('supa-key').value = c.key || '';
+      if(c.url && c.key) initSupabase(c.url, c.key, false);
+    }catch(e){}
+  }
+
+  renderPackages('combined');
+  renderTestimonials();
+  renderScripts('cold-call','en');
+}
+
+function resetToDefaults(){
+  appData.packages = JSON.parse(JSON.stringify(defaultPackages));
+  appData.scripts = JSON.parse(JSON.stringify(defaultScripts));
+  appData.testimonials = JSON.parse(JSON.stringify(defaultTestimonials));
+}
+
+function saveLocal(){
+  localStorage.setItem('xeron_data', JSON.stringify(appData));
+}
+
+// ===== PACKAGES RENDER =====
+let currentService = 'combined';
+
+function setActiveService(service){
+  currentService = service;
+  renderPackages(service);
+  window.location.hash = '';
+  const packagesSection = document.getElementById('packages');
+  if(packagesSection) packagesSection.scrollIntoView({behavior:'smooth'});
+}
+
+function switchTab(el){
+  document.querySelectorAll('.service-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function renderPackages(service){
+  const container = document.getElementById('packages-container');
+  const pkgs = (appData.packages[service] || []).filter(p=>p.visible!==false);
+  if(!pkgs.length){container.innerHTML='<p style="color:var(--white-dim);text-align:center;grid-column:1/-1;padding:3rem">No packages available for this service.</p>';return;}
+  container.innerHTML = pkgs.map(p=>`
+    <div class="package-card${p.featured?' featured':''}">
+      <div class="package-tier">${p.tier}</div>
+      <div class="package-name">${p.name||p.tier}</div>
+      <div class="package-price">${p.price}<span> ${p.duration||''}</span></div>
+      ${p.leads?`<div class="package-leads">🎯 ${p.leads}</div>`:''}
+      <ul class="package-features">
+        ${(p.features||[]).map(f=>`<li>${f}</li>`).join('')}
+      </ul>
+      ${p.extras?`<div style="font-size:0.75rem;color:var(--gold);margin-bottom:1rem;padding:0.5rem;border:1px solid var(--border);border-radius:2px;background:var(--gold-glow)">+ ${p.extras}</div>`:''}
+      <a href="https://wa.me/9779800000000?text=Hi%20Anish%2C%20I'm%20interested%20in%20the%20${encodeURIComponent(p.tier+' '+p.name)}%20package." target="_blank" class="btn btn-${p.featured?'gold':'outline'} package-cta">Get This Package</a>
+    </div>
+  `).join('');
+}
+
+// ===== TESTIMONIALS RENDER =====
+function renderTestimonials(){
+  const container = document.getElementById('testimonials-container');
+  const items = appData.testimonials.filter(t=>t.visible!==false);
+  if(!items.length){container.innerHTML='<p style="color:var(--white-dim);text-align:center;grid-column:1/-1">No testimonials yet.</p>';return;}
+  container.innerHTML = items.map(t=>`
+    <div class="testimonial-card">
+      <div class="testimonial-quote">"</div>
+      <p class="testimonial-text">${t.quote||'Excellent results from the Xeron team.'}</p>
+      <div class="testimonial-metrics">
+        ${t.leads?`<div class="t-metric"><span class="t-metric-num">${t.leads}</span><div class="t-metric-label">Leads</div></div>`:''}
+        ${t.conversion?`<div class="t-metric"><span class="t-metric-num">${t.conversion}</span><div class="t-metric-label">Conversion</div></div>`:''}
+        ${t.revenue?`<div class="t-metric"><span class="t-metric-num">${t.revenue}</span><div class="t-metric-label">Revenue</div></div>`:''}
+      </div>
+      <div class="testimonial-author">
+        <div class="author-avatar">${(t.client_name||'C')[0].toUpperCase()}</div>
+        <div>
+          <div class="author-name">${t.client_name||'Client'}</div>
+          <div class="author-biz">${t.business||''}</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ===== SCRIPTS RENDER =====
+let currentScriptType = 'cold-call';
+let currentLang = 'en';
+
+function switchScriptTab(type, el){
+  currentScriptType = type;
+  document.querySelectorAll('.script-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderScripts(type, currentLang);
+}
+
+function switchLang(lang){
+  currentLang = lang;
+  document.getElementById('langEN').classList.toggle('active', lang==='en');
+  document.getElementById('langNP').classList.toggle('active', lang==='np');
+  document.getElementById('langMX').classList.toggle('active', lang==='mx');
+  renderScripts(currentScriptType, lang);
+}
+
+function renderScripts(type, lang){
+  const container = document.getElementById('scripts-container');
+  const scripts = (appData.scripts[type]||{})[lang]||[];
+  if(!scripts.length){container.innerHTML='<p style="color:var(--white-dim);text-align:center;padding:2rem">No scripts available for this combination.</p>';return;}
+  container.innerHTML = scripts.map(s=>`
+    <div class="script-item">
+      <div class="script-type">${s.label}</div>
+      <div class="script-content" style="white-space:pre-wrap">${s.content}</div>
+      <div class="script-actions">
+        <button class="copy-btn" onclick="copyScript(this,'${escapeJs(s.content)}')">📋 Copy</button>
+        ${type==='whatsapp'
+          ? `<a href="https://wa.me/9779706984499?text=${encodeURIComponent(s.content)}" target="_blank" class="copy-btn" style="display:inline-flex;align-items:center;gap:0.4rem;color:var(--gold)">
+              <svg width="13" height="13" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+              Send via WhatsApp
+             </a>`
+          : ''}
+        ${type==='whatsapp'
+          ? `<a href="https://wa.me/?text=${encodeURIComponent(s.content)}" target="_blank" class="copy-btn">Send to Anyone</a>`
+          : ''}
+        ${type==='email' && (s.label.toLowerCase().includes('body') || s.label.toLowerCase().includes('email body'))
+          ? `<a href="mailto:?subject=Xeron%20-%20Lead%20Generation&body=${encodeURIComponent(s.content)}" class="copy-btn">📨 Open in Mail</a>`
+          : ''}
+        ${type==='cold-call'
+          ? `<a href="tel:+9779706984499" class="copy-btn">📞 Call Now</a>`
+          : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function copyScript(btn, text){
+  navigator.clipboard.writeText(text).then(()=>{
+    btn.classList.add('copied');
+    btn.textContent='Copied!';
+    setTimeout(()=>{btn.classList.remove('copied');btn.textContent='Copy';},2000);
+  });
+}
+
+function escapeJs(str){return str.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\n/g,'\\n');}
+
+// ===== ADMIN =====
+const ADMIN_PASSWORD = 'xeron2025'; // Change this
+
+function openAdmin(){
+  document.getElementById('admin-overlay').classList.add('open');
+  document.getElementById('admin-login').style.display='flex';
+  document.getElementById('admin-panel').classList.remove('open');
+  document.body.style.overflow='hidden';
+}
+
+function closeAdmin(){
+  document.getElementById('admin-overlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+function attemptLogin(){
+  const pw = document.getElementById('admin-password').value;
+  if(pw === ADMIN_PASSWORD){
+    document.getElementById('admin-login').style.display='none';
+    document.getElementById('admin-panel').classList.add('open');
+    renderAdminPackages();
+    renderAdminScripts('cold-call');
+    renderAdminTestimonials();
+  } else {
+    document.getElementById('login-error').style.display='block';
+    document.getElementById('admin-password').value='';
+  }
+}
+
+function showAdminSection(id, el){
+  document.querySelectorAll('.admin-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.admin-nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('admin-'+id).classList.add('active');
+  el.classList.add('active');
+}
+
+// ===== ADMIN PACKAGES =====
+function renderAdminPackages(){
+  const service = document.getElementById('admin-service-filter').value;
+  const pkgs = appData.packages[service]||[];
+  const container = document.getElementById('admin-packages-list');
+  if(!pkgs.length){container.innerHTML='<p style="color:var(--white-dim)">No packages. Click "+ Add Package" to create one.</p>';return;}
+  container.innerHTML = pkgs.map(p=>`
+    <div class="admin-pkg-card">
+      <div class="admin-pkg-header">
+        <div>
+          <div class="admin-pkg-name">${p.tier} — ${p.name||'Package'}</div>
+          <div style="font-size:0.75rem;color:var(--white-dim);margin-top:0.2rem">${p.leads||'No leads specified'}</div>
+        </div>
+        <div class="admin-pkg-price">${p.price||'—'}</div>
+      </div>
+      <ul style="font-size:0.78rem;color:var(--white-dim);padding-left:1rem;margin-bottom:0.75rem">
+        ${(p.features||[]).slice(0,3).map(f=>`<li>${f}</li>`).join('')}
+        ${(p.features||[]).length>3?`<li style="color:var(--gold)">+${p.features.length-3} more</li>`:''}
+      </ul>
+      <div class="admin-pkg-actions">
+        <button class="admin-btn admin-btn-edit" onclick='openPackageModal(${JSON.stringify(p).replace(/'/g,"&#39;")})'>Edit</button>
+        <button class="admin-btn admin-btn-del" onclick="deletePackage('${service}','${p.id}')">Delete</button>
+        <button class="admin-btn admin-btn-toggle ${p.visible!==false?'active':''}" onclick="togglePackage('${service}','${p.id}')">${p.visible!==false?'Visible':'Hidden'}</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openPackageModal(pkg){
+  const modal = document.getElementById('pkg-modal');
+  if(pkg){
+    document.getElementById('pkg-modal-title').textContent='Edit Package';
+    document.getElementById('pkg-id').value=pkg.id;
+    document.getElementById('pkg-service').value=pkg.service||'combined';
+    document.getElementById('pkg-tier').value=pkg.tier||'Basic';
+    document.getElementById('pkg-name').value=pkg.name||'';
+    document.getElementById('pkg-price').value=pkg.price||'';
+    document.getElementById('pkg-duration').value=pkg.duration||'';
+    document.getElementById('pkg-leads').value=pkg.leads||'';
+    document.getElementById('pkg-features').value=(pkg.features||[]).join('\n');
+    document.getElementById('pkg-extras').value=pkg.extras||'';
+  } else {
+    document.getElementById('pkg-modal-title').textContent='Add Package';
+    document.getElementById('pkg-id').value='';
+    document.getElementById('pkg-service').value=document.getElementById('admin-service-filter').value;
+    ['pkg-tier','pkg-name','pkg-price','pkg-duration','pkg-leads','pkg-features','pkg-extras'].forEach(id=>{
+      const el=document.getElementById(id);
+      if(el)el.value=id==='pkg-tier'?'Basic':'';
+    });
+  }
+  modal.classList.add('open');
+}
+
+function closePkgModal(){document.getElementById('pkg-modal').classList.remove('open');}
+
+function savePackage(){
+  const id = document.getElementById('pkg-id').value || 'p'+Date.now();
+  const service = document.getElementById('pkg-service').value;
+  const pkg = {
+    id, service,
+    tier: document.getElementById('pkg-tier').value,
+    name: document.getElementById('pkg-name').value,
+    price: document.getElementById('pkg-price').value,
+    duration: document.getElementById('pkg-duration').value,
+    leads: document.getElementById('pkg-leads').value,
+    features: document.getElementById('pkg-features').value.split('\n').filter(f=>f.trim()),
+    extras: document.getElementById('pkg-extras').value,
+    visible: true
+  };
+  if(!appData.packages[service]) appData.packages[service]=[];
+  const idx = appData.packages[service].findIndex(p=>p.id===id);
+  if(idx>=0) appData.packages[service][idx]=pkg;
+  else appData.packages[service].push(pkg);
+  saveLocal();
+  syncToSupabase('packages', pkg);
+  renderAdminPackages();
+  renderPackages(currentService);
+  closePkgModal();
+  showToast('Package saved successfully','success');
+}
+
+function deletePackage(service, id){
+  if(!confirm('Delete this package?'))return;
+  appData.packages[service] = (appData.packages[service]||[]).filter(p=>p.id!==id);
+  saveLocal();
+  renderAdminPackages();
+  renderPackages(currentService);
+  showToast('Package deleted','success');
+}
+
+function togglePackage(service, id){
+  const pkg = (appData.packages[service]||[]).find(p=>p.id===id);
+  if(pkg) pkg.visible = !pkg.visible;
+  saveLocal();
+  renderAdminPackages();
+  renderPackages(currentService);
+  showToast(`Package ${pkg.visible?'shown':'hidden'}`,'success');
+}
+
+// ===== ADMIN SCRIPTS =====
+let adminScriptType = 'cold-call';
+
+function switchAdminScriptTab(type, el){
+  adminScriptType = type;
+  document.querySelectorAll('#admin-scripts-admin .script-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderAdminScripts(type);
+}
+
+function renderAdminScripts(type){
+  const container = document.getElementById('admin-scripts-list');
+  const scripts = appData.scripts[type]||{en:[],np:[],mx:[]};
+  const allScripts = [
+    ...( scripts.en||[]).map(s=>({...s,lang:'en'})),
+    ...( scripts.np||[]).map(s=>({...s,lang:'np'})),
+    ...( scripts.mx||[]).map(s=>({...s,lang:'mx'}))
+  ];
+  container.innerHTML = allScripts.map(s=>`
+    <div class="script-admin-item">
+      <div class="script-admin-header">
+        <span class="script-admin-label">${s.lang==='en'?'🇬🇧 English':s.lang==='np'?'🇳🇵 नेपाली':'🔀 Mixed'} — ${s.label}</span>
+      </div>
+      <textarea id="script-edit-${s.id}" class="form-textarea" rows="4" style="width:100%">${s.content}</textarea>
+    </div>
+  `).join('');
+}
+
+function saveScripts(){
+  const type = adminScriptType;
+  const scripts = appData.scripts[type]||{en:[],np:[],mx:[]};
+  const allScripts = [
+    ...(scripts.en||[]).map(s=>({...s,lang:'en'})),
+    ...(scripts.np||[]).map(s=>({...s,lang:'np'})),
+    ...(scripts.mx||[]).map(s=>({...s,lang:'mx'}))
+  ];
+  allScripts.forEach(s=>{
+    const el = document.getElementById('script-edit-'+s.id);
+    if(el){
+      const arr = s.lang==='en'?scripts.en:s.lang==='np'?scripts.np:scripts.mx;
+      const item = (arr||[]).find(x=>x.id===s.id);
+      if(item) item.content = el.value;
+    }
+  });
+  saveLocal();
+  renderScripts(currentScriptType, currentLang);
+  showToast('Scripts saved','success');
+}
+
+// ===== ADMIN TESTIMONIALS =====
+function renderAdminTestimonials(){
+  const container = document.getElementById('admin-testimonials-list');
+  container.innerHTML = appData.testimonials.map(t=>`
+    <div class="testimonial-admin">
+      <div class="testimonial-admin-header">
+        <div>
+          <span style="font-family:var(--ff-ui);font-size:0.85rem;font-weight:700;color:var(--white)">${t.client_name||'Client'}</span>
+          <span style="font-size:0.78rem;color:var(--white-dim);margin-left:0.5rem">${t.business||''}</span>
+        </div>
+        <div style="display:flex;gap:0.5rem">
+          <button class="admin-btn admin-btn-edit" onclick='openTestimonialModal(${JSON.stringify(t).replace(/'/g,"&#39;")})'>Edit</button>
+          <button class="admin-btn admin-btn-del" onclick="deleteTestimonial('${t.id}')">Delete</button>
+          <button class="admin-btn admin-btn-toggle ${t.visible!==false?'active':''}" onclick="toggleTestimonial('${t.id}')">${t.visible!==false?'Visible':'Hidden'}</button>
+        </div>
+      </div>
+      <div style="font-size:0.8rem;color:var(--white-dim);margin-top:0.5rem;font-style:italic">"${t.quote||''}"</div>
+      <div style="display:flex;gap:1.5rem;margin-top:0.75rem;font-size:0.75rem;font-family:var(--ff-ui)">
+        ${t.leads?`<span style="color:var(--gold)">${t.leads} leads</span>`:''}
+        ${t.conversion?`<span style="color:var(--gold)">${t.conversion} conversion</span>`:''}
+        ${t.revenue?`<span style="color:var(--gold)">${t.revenue}</span>`:''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function openTestimonialModal(t){
+  const modal = document.getElementById('t-modal');
+  if(t){
+    document.getElementById('t-modal-title').textContent='Edit Testimonial';
+    document.getElementById('t-id').value=t.id;
+    document.getElementById('t-name').value=t.client_name||'';
+    document.getElementById('t-biz').value=t.business||'';
+    document.getElementById('t-leads').value=t.leads||'';
+    document.getElementById('t-conv').value=t.conversion||'';
+    document.getElementById('t-rev').value=t.revenue||'';
+    document.getElementById('t-quote').value=t.quote||'';
+  } else {
+    document.getElementById('t-modal-title').textContent='Add Testimonial';
+    document.getElementById('t-id').value='';
+    ['t-name','t-biz','t-leads','t-conv','t-rev','t-quote'].forEach(id=>document.getElementById(id).value='');
+  }
+  modal.classList.add('open');
+}
+
+function closeTModal(){document.getElementById('t-modal').classList.remove('open');}
+
+function saveTestimonial(){
+  const id = document.getElementById('t-id').value || 'test'+Date.now();
+  const t = {
+    id,
+    client_name: document.getElementById('t-name').value,
+    business: document.getElementById('t-biz').value,
+    leads: document.getElementById('t-leads').value,
+    conversion: document.getElementById('t-conv').value,
+    revenue: document.getElementById('t-rev').value,
+    quote: document.getElementById('t-quote').value,
+    visible: true
+  };
+  const idx = appData.testimonials.findIndex(x=>x.id===id);
+  if(idx>=0) appData.testimonials[idx]=t;
+  else appData.testimonials.push(t);
+  saveLocal();
+  syncToSupabase('testimonials', t);
+  renderAdminTestimonials();
+  renderTestimonials();
+  closeTModal();
+  showToast('Testimonial saved','success');
+}
+
+function deleteTestimonial(id){
+  if(!confirm('Delete this testimonial?'))return;
+  appData.testimonials = appData.testimonials.filter(t=>t.id!==id);
+  saveLocal();
+  renderAdminTestimonials();
+  renderTestimonials();
+  showToast('Testimonial deleted','success');
+}
+
+function toggleTestimonial(id){
+  const t = appData.testimonials.find(x=>x.id===id);
+  if(t) t.visible = !t.visible;
+  saveLocal();
+  renderAdminTestimonials();
+  renderTestimonials();
+  showToast(`Testimonial ${t.visible?'shown':'hidden'}`,'success');
+}
+
+// ===== SUPABASE =====
+function initSupabase(url, key, showToastMsg=true){
+  try{
+    supabaseClient = window.supabase.createClient(url, key);
+    document.getElementById('supa-dot').className='status-dot connected';
+    document.getElementById('supa-status-text').textContent='Connected';
+    document.getElementById('admin-supabase-status').textContent='⬤ Supabase Connected';
+    document.getElementById('admin-supabase-status').style.color='#25D366';
+    if(showToastMsg) showToast('Supabase connected successfully','success');
+    loadFromSupabase();
+    return true;
+  }catch(e){
+    if(showToastMsg) showToast('Connection failed: '+e.message,'error');
+    return false;
+  }
+}
+
+async function connectSupabase(){
+  const url = document.getElementById('supa-url').value.trim();
+  const key = document.getElementById('supa-key').value.trim();
+  if(!url||!key){showToast('Please enter URL and key','error');return;}
+  localStorage.setItem('xeron_supa', JSON.stringify({url,key}));
+  initSupabase(url, key);
+}
+
+async function loadFromSupabase(){
+  if(!supabaseClient)return;
+  try{
+    // Load packages
+    const {data:pkgs,error:e1} = await supabaseClient.from('packages').select('*');
+    if(!e1&&pkgs&&pkgs.length){
+      const grouped={};
+      pkgs.forEach(p=>{
+        if(!grouped[p.service]) grouped[p.service]=[];
+        grouped[p.service].push(p);
+      });
+      appData.packages = grouped;
+    }
+    // Load testimonials
+    const {data:tests,error:e2} = await supabaseClient.from('testimonials').select('*');
+    if(!e2&&tests&&tests.length) appData.testimonials = tests;
+    // Load scripts
+    const {data:scripts,error:e3} = await supabaseClient.from('scripts').select('*');
+    if(!e3&&scripts&&scripts.length){
+      const grouped={};
+      scripts.forEach(s=>{
+        if(!grouped[s.type]) grouped[s.type]={en:[],np:[]};
+        if(!grouped[s.type][s.lang]) grouped[s.type][s.lang]=[];
+        grouped[s.type][s.lang].push(s);
+      });
+      appData.scripts = grouped;
+    }
+    saveLocal();
+    renderPackages(currentService);
+    renderTestimonials();
+    renderScripts(currentScriptType, currentLang);
+  }catch(e){
+    console.error('Supabase load error:',e);
+  }
+}
+
+async function syncToSupabase(table, data){
+  if(!supabaseClient)return;
+  try{
+    await supabaseClient.from(table).upsert(data);
+  }catch(e){
+    console.error('Supabase sync error:',e);
+  }
+}
+
+// ===== TOAST =====
+function showToast(msg, type='success'){
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `<div class="toast-dot"></div>${msg}`;
+  container.appendChild(toast);
+  setTimeout(()=>{toast.style.opacity='0';toast.style.transform='translateX(20px)';toast.style.transition='0.3s';setTimeout(()=>toast.remove(),300);},3000);
+}
+
+// ===== CLOSE MODALS ON OUTSIDE CLICK =====
+document.getElementById('pkg-modal').addEventListener('click',function(e){if(e.target===this)closePkgModal();});
+document.getElementById('t-modal').addEventListener('click',function(e){if(e.target===this)closeTModal();});
+
+// ===== SCROLL ANIMATIONS =====
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.style.opacity='1';
+      e.target.style.transform='translateY(0)';
+    }
+  });
+},{threshold:0.1,rootMargin:'0px 0px -50px 0px'});
+
+document.addEventListener('DOMContentLoaded',()=>{
+  document.querySelectorAll('.service-card,.package-card,.process-step,.testimonial-card,.metric').forEach(el=>{
+    el.style.opacity='0';
+    el.style.transform='translateY(20px)';
+    el.style.transition='opacity 0.5s ease, transform 0.5s ease';
+    observer.observe(el);
+  });
+  init();
+});
+
+// Run init if DOM already loaded
+if(document.readyState==='complete'||document.readyState==='interactive'){
+  init();
+}
+</script>
+</body>
+</html>
